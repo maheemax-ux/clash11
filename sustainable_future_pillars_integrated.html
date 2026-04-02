@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terra – Sustainable Future</title>
+  <meta name="description" content="Terra is a movement for a sustainable future — clean energy, green cities, circular economy, and regenerative systems for every generation." />
+
+  <!-- Lenis CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.21/dist/lenis.css" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis JS -->
+  <script src="https://unpkg.com/lenis@1.3.21/dist/lenis.min.js"></script>
+
+  <style>
+    /* ─── VARIABLES & RESET ─────────────────────── */
+    :root {
+      --black:   #0a0f0a;
+      --white:   #edf5ed;
+      --green:   #5dff8a;
+      --green-0: rgba(93,255,138,0);
+      --grey:    #6b7c6b;
+      --card-bg: rgba(237,245,237,0.06);
+
+      --font-anton:   'Anton', sans-serif;
+      --font-pan:     'Panchang', sans-serif;
+      --font-body:    'Roboto', sans-serif;
+
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-expo: cubic-bezier(0.87, 0, 0.13, 1);
+
+      --mx:  clamp(16px, 4.2vw, 80px);
+      --gap: clamp(8px, 1.4vw, 24px);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: auto;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    ul, li { list-style: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    /* ─── TYPOGRAPHY ────────────────────────────── */
+    .h1 { font-family:var(--font-anton); font-size:clamp(48px,8.5vw,160px); line-height:.95; text-transform:uppercase; letter-spacing:-.02em; }
+    .h2 { font-family:var(--font-anton); font-size:clamp(36px,5.5vw,96px); line-height:1; text-transform:uppercase; letter-spacing:-.01em; }
+    .h3 { font-family:var(--font-pan); font-weight:600; font-size:clamp(14px,1.8vw,32px); text-transform:uppercase; }
+    .h4 { font-family:var(--font-pan); font-weight:600; font-size:clamp(14px,1.4vw,24px); }
+    .p   { font-size:clamp(14px,1.25vw,20px); line-height:1.6; font-weight:300; }
+    .p-l { font-size:clamp(18px,2.2vw,40px); line-height:1.4; font-weight:300; }
+    .p-s { font-size:clamp(12px,1vw,16px); line-height:1.6; }
+    .p-xs{ font-size:clamp(10px,.8vw,13px); line-height:1.6; text-transform:uppercase; letter-spacing:.05em; }
+
+    .contrast  { color:var(--green); }
+    .grey      { color:var(--grey); }
+    .semi-bold { font-weight:500; }
+
+    /* ─── LAYOUT ────────────────────────────────── */
+    .l-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); padding:0 var(--mx); }
+    .l-block{ padding:0 var(--mx); }
+
+    /* ─── SECTION LABEL BADGE ───────────────────── */
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-pan);
+      font-size: clamp(9px, .7vw, 11px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--green);
+      padding: 6px 12px;
+      border: 1px solid rgba(93,255,138,.25);
+      border-radius: 999px;
+      margin-bottom: clamp(24px, 3vw, 48px);
+      background: rgba(93,255,138,.05);
+    }
+    .section-tag::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      display: block;
+    }
+    .section-tag.dark {
+      color: var(--black);
+      border-color: rgba(10,15,10,.15);
+      background: rgba(10,15,10,.04);
+    }
+    .section-tag.dark::before { background: var(--black); }
+
+    /* ─── PROGRESS BAR ──────────────────────────── */
+    .progress-bar {
+      position: fixed; top:0; left:0; height:2px;
+      background: var(--green); z-index:9999;
+      transform-origin: left; transform: scaleX(0); width:100%;
+      transition: transform .05s linear;
+    }
+
+    /* ─── CUSTOM SCROLLBAR ──────────────────────── */
+    .scrollbar {
+      position:fixed; top:0; right:0; width:3px; height:100vh;
+      z-index:9999; opacity:0; transition:opacity .4s;
+    }
+    .scrollbar.visible { opacity:1; }
+    .scrollbar-thumb {
+      width:100%; background:var(--green); border-radius:2px;
+      transform-origin: top;
+    }
+
+    /* ─── RADIAL GLOW ───────────────────────────── */
+    .bg-glow {
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+    }
+    .bg-glow::after {
+      content:''; position:absolute;
+      top:50%; left:50%; transform:translate(-50%,-10%);
+      width:200vw; height:100vw;
+      background:radial-gradient(ellipse at center, var(--green) 0%, var(--green-0) 60%);
+      opacity:.05;
+    }
+
+    /* ─── REVEAL ANIMATIONS ─────────────────────── */
+    .reveal { overflow:hidden; }
+    .reveal > * {
+      transform: translateY(110%);
+      transition: transform 1.2s var(--ease-expo);
+      display: inline-block;
+    }
+    .reveal.in > * { transform: translateY(0); }
+
+    .fade-up {
+      opacity:0; transform:translateY(60px);
+      transition: opacity 1s var(--ease-expo), transform 1.2s var(--ease-expo);
+    }
+    .fade-up.in { opacity:1; transform:translateY(0); }
+
+    .d1 { transition-delay:.1s; }
+    .d2 { transition-delay:.2s; }
+    .d3 { transition-delay:.3s; }
+    .d4 { transition-delay:.4s; }
+    .d5 { transition-delay:.5s; }
+
+    /* ─── NAV ───────────────────────────────────── */
+    .nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:clamp(12px,1.5vw,28px) var(--mx);
+      display:flex; justify-content:space-between; align-items:center;
+      mix-blend-mode:difference;
+    }
+    .nav-logo {
+      font-family:var(--font-anton); font-size:clamp(18px,1.5vw,28px);
+      text-transform:uppercase; letter-spacing:.1em; color:#fff;
+    }
+    .nav-links { display:flex; gap:clamp(16px,2.5vw,48px); }
+    .nav-links a {
+      font-weight:500; font-size:clamp(10px,.85vw,14px);
+      text-transform:uppercase; letter-spacing:.08em; color:#fff;
+      position:relative; padding-bottom:2px;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:0; left:0;
+      width:0; height:1px; background:var(--green);
+      transition:width .6s var(--ease-expo);
+    }
+    .nav-links a:hover::after { width:100%; }
+    @media(max-width:768px){ .nav-links { display:none; } }
+
+    /* ─── HERO ──────────────────────────────────── */
+    .hero {
+      position:relative; height:100svh; z-index:1;
+      display:flex; flex-direction:column; justify-content:space-between;
+      background: url('Untitled design.png') center/cover no-repeat;
+      background-attachment: fixed;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .hero > * {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-title-wrap { padding-top:clamp(80px,12vh,160px); text-align:center; }
+
+    /* Hero text replacing SVG */
+    .hero-wordmark {
+      font-family: var(--font-anton);
+      font-size: clamp(72px, 16vw, 240px);
+      text-transform: uppercase;
+      letter-spacing: -.04em;
+      line-height: .88;
+      text-align: center;
+      display: block;
+      color: var(--green);
+    }
+    .hero-wordmark span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: wordReveal 1.8s var(--ease-expo) forwards;
+    }
+    .hero-wordmark span:nth-child(1){ animation-delay:.1s; }
+    .hero-wordmark span:nth-child(2){ animation-delay:.22s; }
+    .hero-wordmark span:nth-child(3){ animation-delay:.34s; }
+    .hero-wordmark span:nth-child(4){ animation-delay:.46s; }
+    .hero-wordmark span:nth-child(5){ animation-delay:.58s; }
+    .hero-wordmark span:nth-child(6){ animation-delay:.70s; }
+    .hero-wordmark span:nth-child(7){ animation-delay:.82s; }
+
+    @keyframes wordReveal {
+      from { opacity:0; transform:translateY(40px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .hero-subtitle-wrap { text-align:center; margin-top:clamp(12px,2vw,32px); }
+    .hero-bottom {
+      padding:0 var(--mx) clamp(24px,3vw,48px);
+      display:grid; grid-template-columns:1fr 2fr 1fr; align-items:end; gap:var(--gap);
+    }
+    @media(max-width:768px){
+      .hero-bottom { grid-template-columns:1fr; gap:16px; }
+    }
+    .scroll-hint { display:flex; flex-direction:column; gap:4px; }
+    @media(max-width:768px){ .scroll-hint { display:none; } }
+    .scroll-hint p { font-size:clamp(10px,.75vw,12px); text-transform:uppercase; letter-spacing:.1em; font-weight:400; }
+
+    .scroll-wheel {
+      width: 22px; height: 34px;
+      border: 1.5px solid rgba(255,255,255,.3);
+      border-radius: 12px;
+      position: relative; margin-bottom: 8px;
+    }
+    .scroll-wheel::after {
+      content:''; position:absolute; top:5px; left:50%; transform:translateX(-50%);
+      width:3px; height:6px; background:var(--green); border-radius:2px;
+      animation: wheelScroll 1.8s var(--ease-expo) infinite;
+    }
+    @keyframes wheelScroll {
+      0%   { opacity:1; transform:translateX(-50%) translateY(0); }
+      60%  { opacity:0; transform:translateX(-50%) translateY(12px); }
+      100% { opacity:0; transform:translateX(-50%) translateY(0); }
+    }
+
+    .hero-description p { font-size:clamp(12px,1vw,16px); line-height:1.6; }
+    .hero-ctas { display:flex; justify-content:flex-end; }
+    @media(max-width:768px){ .hero-ctas{ justify-content:flex-start; } }
+
+    /* ─── BUTTON ────────────────────────────────── */
+    .btn {
+      display:inline-flex; align-items:center;
+      font-family:var(--font-body); font-weight:900;
+      font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.04em;
+      color:var(--black); cursor:pointer; border:none; background:none; overflow:hidden;
+    }
+    .btn-icon {
+      width:clamp(36px,3.3vw,48px); height:clamp(36px,3.3vw,48px);
+      background:var(--black); border:1px solid var(--green);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; transition:border-color .6s var(--ease-expo); position:relative; z-index:2;
+    }
+    .btn-icon svg { width:clamp(14px,1.4vw,20px); height:clamp(14px,1.4vw,20px); color:var(--green); transition:color .6s var(--ease-expo); }
+    .btn-label {
+      position:relative; z-index:2; padding:0 clamp(12px,1.5vw,24px);
+      height:clamp(36px,3.3vw,48px); display:flex; align-items:center;
+      background:var(--green); transition:background .6s var(--ease-expo);
+    }
+    .btn:hover .btn-label { background:var(--white); }
+    .btn:hover .btn-icon  { border-color:var(--white); }
+    .btn:hover .btn-icon svg { color:var(--white); }
+
+    /* ─── WHY SECTION ───────────────────────────── */
+    .why-section {
+      position:relative; z-index:1;
+      padding:clamp(80px,12vw,200px) 0;
+      background: url('Untitled design (1).png') center/cover no-repeat;
+      background-attachment: fixed;
+    }
+    .why-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 0;
+    }
+    .why-section > * {
+      position: relative;
+      z-index: 1;
+    }
+    .why-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); padding:0 var(--mx); }
+    .why-title {
+      grid-column:1/5; position:sticky; top:30vh; align-self:start;
+    }
+    @media(max-width:768px){
+      .why-title { grid-column:1/-1; position:relative; top:0; margin-bottom:48px; }
+    }
+    .why-features { grid-column:6/13; display:flex; flex-direction:column; gap:clamp(48px,6vw,120px); }
+    @media(max-width:768px){ .why-features { grid-column:1/-1; } }
+    .why-feature {
+      padding-bottom:clamp(32px,4vw,80px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .why-feature:last-child { border-bottom:none; }
+    .why-feature h3 { margin-bottom:clamp(12px,1.2vw,20px); }
+    .why-feature p  { color:rgba(237,245,237,.7); }
+
+    /* ─── RETHINK SECTION ───────────────────────── */
+    .rethink-section {
+      position: relative;
+      z-index: 1;
+      padding: clamp(60px,8vw,160px) 0;
+      background: url('Untitled design (2).png') center/cover no-repeat;
+      background-attachment: fixed;
+      overflow: hidden;
+    }
+    .rethink-section::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,.35)),
+        radial-gradient(circle at center, rgba(93,255,138,.08), transparent 55%);
+      z-index:0;
+      pointer-events:none;
+    }
+    .rethink-section > * {
+      position: relative;
+      z-index: 1;
+    }
+    .rethink-highlight,
+    .rethink-body {
+      will-change: transform, opacity;
+    }
+    .rethink-highlight {
+      text-align:center;
+      padding:clamp(80px,15vh,200px) var(--mx);
+    }
+    .rethink-highlight .h2 {
+      transform-origin: center center;
+    }
+    .rethink-highlight .h2 .contrast {
+      text-shadow: 0 0 24px rgba(93,255,138,.18);
+    }
+    .rethink-body {
+      max-width:800px;
+      margin:0 auto;
+      padding:clamp(40px,5vw,80px) var(--mx);
+      backdrop-filter: blur(6px);
+      background: rgba(10,15,10,.16);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 20px;
+    }
+    .rethink-body p { color:rgba(237,245,237,.7); margin-bottom:1.5em; }
+    .rethink-body a { color:var(--green); font-weight:500; position:relative; }
+    .rethink-body a::after {
+      content:''; position:absolute; bottom:-1px; left:0; width:100%; height:1px;
+      background:var(--green); transform:scaleX(0); transform-origin:right;
+      transition:transform .6s var(--ease-expo);
+    }
+    .rethink-body a:hover::after { transform:scaleX(1); transform-origin:left; }
+    @media (max-width: 768px) {
+      .rethink-section {
+        background-attachment: scroll;
+      }
+      .rethink-body {
+        border-radius: 14px;
+      }
+    }
+
+    /* ─── HORIZONTAL SCROLL ─────────────────────── */
+    #horizontal-scroll { position:relative; z-index:1; overflow:hidden; }
+    .horizontal-scroll-wrapper { display:flex; width:fit-content; }
+    .horizontal {
+      display:flex; gap:clamp(16px,2vw,32px);
+      padding:clamp(60px,10vh,160px) var(--mx);
+    }
+    .horizontal > div { flex-shrink:0; }
+    .card {
+      width:clamp(280px,28vw,480px); height:clamp(360px,40vh,560px);
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      backdrop-filter:blur(10px);
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:clamp(24px,3vw,48px); position:relative; overflow:hidden;
+      transition:border-color .6s var(--ease-expo);
+    }
+    .card:hover { border-color:rgba(93,255,138,.4); }
+    .card .count {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(48px,5vw,96px); color:var(--green);
+      line-height:1; position:absolute;
+      top:clamp(16px,2vw,32px); right:clamp(16px,2vw,32px);
+      opacity:.25;
+    }
+    .card h2 {
+      font-family:var(--font-anton); font-size:clamp(28px,3vw,56px);
+      text-transform:uppercase; line-height:.95; letter-spacing:-.01em;
+    }
+
+    /* Moving grid bg */
+    .moving-grid {
+      position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+      z-index:1; pointer-events:none;
+      background-size:40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(93,255,138,.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(93,255,138,.06) 1px, transparent 1px);
+      mask-image:radial-gradient(circle at center,black 20%,transparent 60%);
+      -webkit-mask-image:radial-gradient(circle at center,black 20%,transparent 60%);
+      transform:perspective(500px) rotateX(60deg) translateY(-100px);
+      animation:gridMove 3s linear infinite;
+    }
+    @keyframes gridMove {
+      from { background-position:0 0; }
+      to   { background-position:0 40px; }
+    }
+
+    .horiz-header {
+      position:relative; z-index:2;
+      padding:clamp(48px,6vw,100px) var(--mx) 0;
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    @media(max-width:768px){ .horiz-header { flex-direction:column; align-items:flex-start; gap:16px; } }
+
+    /* ─── SOLUTION / STICKY ZOOM ────────────────── */
+    .solution-section {
+      position:relative;
+      z-index:1;
+      height:300vh;
+      background: url('Untitled design (4).png') center/cover no-repeat;
+      background-attachment: fixed;
+    }
+    .solution-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .solution-section > * {
+      position: relative;
+      z-index: 1;
+    }
+    .solution-inner {
+      position:sticky; top:0; height:100vh;
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+    .solution-text { text-align:center; }
+    .solution-line { display:block; margin-bottom:.1em; }
+    @media (max-width: 768px) {
+      .solution-section {
+        background-attachment: scroll;
+      }
+    }
+
+    /* ─── FEATURES (LIGHT) ──────────────────────── */
+    .features-section {
+      position:relative; z-index:1;
+      background:
+        url('Gemini_Generated_Image_gixbllgixbllgixb (1).png') center/cover no-repeat,
+        var(--white);
+      background-attachment: fixed;
+      color:var(--black);
+      padding:clamp(80px,12vw,200px) 0;
+      overflow:hidden;
+    }
+    .features-section::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,0.35);
+      z-index:0;
+      pointer-events:none;
+    }
+    .features-intro,
+    .features-grid-wrap {
+      position:relative;
+      z-index:1;
+    }
+    .features-intro { padding:0 var(--mx); max-width:1000px; margin-bottom:clamp(60px,8vw,160px); }
+    .features-intro a { color:var(--black); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+    .features-grid-wrap {
+      padding:0 var(--mx); display:grid; grid-template-columns:1fr 2fr;
+      gap:clamp(24px,4vw,80px);
+    }
+    @media(max-width:768px){ .features-grid-wrap { grid-template-columns:1fr; } }
+    .features-label { position:sticky; top:30vh; align-self:start; }
+    @media(max-width:768px){ .features-label { position:relative; top:0; } }
+    .features-label .grey { color:#999; }
+    .features-cards {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,1vw,16px);
+      position:relative;
+    }
+    @media(max-width:768px){
+      .features-cards { grid-template-columns:repeat(2,1fr); }
+      .features-section { background-attachment: scroll; }
+    }
+
+    .feature-card {
+      aspect-ratio:1;
+      background:rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.28);
+      padding:clamp(16px,1.8vw,28px);
+      display:flex; flex-direction:column; justify-content:space-between;
+      cursor:default;
+      position:relative; overflow:hidden;
+      transition:border-color .5s var(--ease-expo), background .5s var(--ease-expo);
+      will-change: transform, opacity, clip-path;
+      backdrop-filter: blur(8px);
+    }
+    .feature-card:hover {
+      border-color:rgba(93,255,138,.5);
+      background:rgba(255,255,255,.22);
+    }
+
+    .feature-card::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; bottom:0;
+      background:linear-gradient(
+        105deg,
+        transparent 30%,
+        rgba(93,255,138,.18) 50%,
+        transparent 70%
+      );
+      transform:translateX(-120%);
+      pointer-events:none;
+      z-index:2;
+    }
+    .feature-card.fc-shimmer::before {
+      animation: fcShimmer .9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes fcShimmer {
+      from { transform:translateX(-120%); }
+      to   { transform:translateX(120%); }
+    }
+
+    .feature-card::after {
+      content:'';
+      position:absolute; top:0; left:0;
+      height:2px; width:0%;
+      background:linear-gradient(90deg, var(--green), rgba(93,255,138,0));
+      transition:width 0s;
+      pointer-events:none; z-index:3;
+    }
+    .feature-card.fc-line::after {
+      animation: fcLine .7s var(--ease-expo) forwards;
+    }
+    @keyframes fcLine {
+      from { width:0%; }
+      to   { width:100%; }
+    }
+
+    .feature-card-number {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(32px,3.5vw,64px); color:var(--black); line-height:1;
+      opacity: 0.22;
+    }
+    .feature-card-text {
+      font-size:clamp(11px,1vw,16px); line-height:1.3;
+      font-weight:400; text-transform:uppercase;
+    }
+
+    .feature-card:hover .feature-card-number { opacity: 0.3; }
+
+    .features-scanline {
+      position:absolute; top:0; left:0; right:0;
+      height:3px;
+      background:linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity:0; pointer-events:none; z-index:10;
+      grid-column: 1 / -1;
+      filter: blur(1px);
+      box-shadow: 0 0 12px 2px rgba(93,255,138,0.4);
+    }
+
+    /* ─── IN USE ────────────────────────────────── */
+    #inuse-outer {
+      position:relative; z-index:1;
+      height:100vh; overflow:hidden;
+      background:var(--black);
+    }
+
+    .iu-logo {
+      position:absolute; z-index:20;
+      top:clamp(16px,4vh,48px); left:var(--mx);
+      font-family:var(--font-anton);
+      font-size:clamp(1.8rem,5.5vw,7.5rem);
+      text-transform:uppercase; line-height:.88;
+      color:#fff; pointer-events:none;
+      mix-blend-mode:difference;
+    }
+
+    .iu-wrapper {
+      display:flex; flex-wrap:nowrap; height:100vh;
+      width: fit-content;
+    }
+    .iu-panel {
+      position:relative; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      width:100vw; height:100vh; overflow:hidden;
+    }
+
+    .iu-intro { background:var(--black); }
+    .iu-intro-center {
+      display:flex; flex-direction:column; align-items:center;
+      gap:clamp(12px,1.5vw,24px); z-index:2; pointer-events:none;
+    }
+    .iu-intro-title {
+      font-family:var(--font-anton); font-size:clamp(52px,9vw,148px);
+      text-transform:uppercase; line-height:.9; letter-spacing:-.02em;
+      text-align:center;
+    }
+    .iu-intro-title .c { color:var(--green); }
+    .iu-line {
+      width:2px; height:clamp(1.5rem,3vw,4rem);
+      background:linear-gradient(to bottom, var(--green), rgba(93,255,138,0));
+    }
+    .iu-intro-hint {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(9px,.72vw,11px); text-transform:uppercase;
+      letter-spacing:.15em; color:rgba(237,245,237,.35);
+      display:flex; align-items:center; gap:8px;
+    }
+    .iu-intro-hint::after {
+      content:'→'; color:var(--green); font-size:1.1em;
+      animation: iuHintPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes iuHintPulse {
+      0%,100%{ transform:translateX(0); opacity:1; }
+      50%    { transform:translateX(7px); opacity:.4; }
+    }
+
+    .iu-site::before {
+      content:''; position:absolute;
+      top:0; left:0; bottom:0; width:3px;
+      background:var(--iu-accent); z-index:30;
+    }
+
+    .iu-block {
+      position:absolute; top:0; right:0; bottom:0; width:52%;
+      z-index:0; transform:translateX(-100%);
+    }
+
+    .iu-huge {
+      font-family:var(--font-anton);
+      font-size:clamp(6rem,18vw,24rem);
+      text-transform:uppercase; line-height:.95; letter-spacing:-.03em;
+      text-align:center;
+      position:absolute; left:0; right:0;
+      transform:translateY(100%);
+      opacity:.12; pointer-events:none; z-index:1;
+    }
+
+    .iu-shape {
+      position:absolute; left:26%; top:50%;
+      transform:translate(-50%, calc(-50% - 100vh));
+      z-index:10; pointer-events:none;
+    }
+    .iu-shape-inner {
+      width:clamp(120px,15vw,240px); height:clamp(120px,15vw,240px);
+      border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-anton);
+      font-size:clamp(28px,4vw,64px);
+      text-transform:uppercase; color:#fff;
+      position:relative;
+    }
+    .iu-shape-inner::after {
+      content:''; position:absolute; inset:0; border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), transparent 65%);
+    }
+
+    .iu-caption {
+      position:absolute;
+      bottom:clamp(24px,4vw,52px); left:clamp(24px,4vw,52px);
+      width:clamp(160px,20vw,300px);
+      font-size:clamp(12px,1.05vw,16px); line-height:1.6;
+      color:rgba(237,245,237,.55); font-weight:300;
+      transform:translate(100%,100%); z-index:20;
+    }
+
+    .iu-source {
+      position:absolute;
+      top:clamp(24px,4vw,52px); right:clamp(24px,4vw,52px);
+      font-family:var(--font-anton);
+      font-size:clamp(20px,2.8vw,48px);
+      text-transform:uppercase; letter-spacing:-.01em;
+      text-align:right; line-height:.95;
+      transform:translateY(-200%); z-index:20;
+    }
+    .iu-source span {
+      display:block; font-family:var(--font-pan);
+      font-size:clamp(9px,.7vw,11px); font-weight:600;
+      color:rgba(237,245,237,.4); letter-spacing:.14em;
+      margin-bottom:4px; text-transform:uppercase;
+    }
+
+    .iu-quote {
+      position:absolute;
+      bottom:clamp(24px,4vw,52px); right:clamp(24px,4vw,52px);
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(13px,1.5vw,22px);
+      text-transform:uppercase; letter-spacing:-.01em;
+      text-align:right; line-height:1.2;
+      width:clamp(100px,18vw,240px);
+      transform:translateY(200%); z-index:20;
+    }
+
+    .iu-index {
+      position:absolute;
+      top:clamp(24px,4vw,52px); left:clamp(24px,4vw,52px);
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(8px,.62vw,10px); letter-spacing:.15em;
+      text-transform:uppercase; color:rgba(93,255,138,.4); z-index:20;
+    }
+
+    .iu-site { cursor:pointer; }
+
+    #iu-exit-overlay {
+      position:absolute; inset:0; z-index:40;
+      background:linear-gradient(to bottom, transparent 0%, var(--black) 100%);
+      opacity:0; pointer-events:none;
+    }
+
+    .stats-section {
+      position: relative; z-index: 2;
+    }
+
+    /* ─── STATS ─────────────────────────────────── */
+    .stats-section { position:relative; z-index:1; padding:clamp(100px,15vw,280px) 0; }
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:var(--gap);
+      padding:0 var(--mx); text-align:center;
+    }
+    @media(max-width:768px){ .stats-grid { grid-template-columns:repeat(2,1fr); gap:48px; } }
+    .stat-number { font-family:var(--font-anton); font-size:clamp(48px,7vw,120px); line-height:1; color:var(--green); }
+    .stat-label { font-size:clamp(10px,.85vw,14px); text-transform:uppercase; letter-spacing:.08em; margin-top:8px; color:rgba(237,245,237,.5); }
+
+    /* ─── ACTION SECTION (replaces code) ────────── */
+    .code-section { position:relative; z-index:1; padding:clamp(60px,8vw,160px) 0; }
+    .code-wrap { max-width:720px; margin:0 auto; padding:0 var(--mx); }
+    .code-label { margin-bottom:clamp(24px,3vw,48px); }
+    .code-block {
+      background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);
+      border-radius:12px; padding:clamp(20px,2.5vw,40px);
+      font-family:var(--font-body); font-size:clamp(13px,1.05vw,16px);
+      line-height:1.9; overflow-x:auto; position:relative;
+    }
+    .code-block::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,transparent,var(--green),transparent); opacity:.3;
+    }
+    .action-step {
+      display:flex; gap:16px; align-items:flex-start;
+      margin-bottom:clamp(16px,1.8vw,28px);
+      padding-bottom:clamp(16px,1.8vw,28px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .action-step:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+    .action-num {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.85vw,13px); color:var(--green);
+      letter-spacing:.1em; min-width:28px; padding-top:2px;
+    }
+    .action-text strong {
+      font-weight:600; color:var(--white); display:block; margin-bottom:4px;
+      font-size:clamp(13px,1.1vw,17px); text-transform:uppercase; letter-spacing:.04em;
+      font-family: var(--font-pan);
+    }
+    .action-text span { color:rgba(237,245,237,.55); font-size:clamp(12px,.95vw,15px); }
+
+    .code-tabs { display:flex; gap:4px; margin-bottom:16px; }
+    .code-tab {
+      font-family:var(--font-pan); font-size:clamp(9px,.7vw,11px); font-weight:600;
+      text-transform:uppercase; letter-spacing:.1em;
+      padding:6px 14px; border:1px solid rgba(255,255,255,.08);
+      border-radius:6px; cursor:pointer; transition:all .3s;
+      background:transparent; color:rgba(237,245,237,.4);
+    }
+    .code-tab.active { background:var(--green); color:var(--black); border-color:var(--green); }
+    .code-panel { display:none; }
+    .code-panel.active { display:block; }
+
+    /* ─── FOOTER ────────────────────────────────── */
+    .footer {
+      position:relative; z-index:1;
+      padding:clamp(60px,8vw,120px) var(--mx) clamp(24px,3vw,48px);
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-top {
+      display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:var(--gap);
+      margin-bottom:clamp(60px,8vw,140px);
+    }
+    @media(max-width:768px){ .footer-top { grid-template-columns:1fr 1fr; gap:40px; } }
+    .footer-brand {
+      font-family:var(--font-anton); font-size:clamp(32px,4vw,72px);
+      text-transform:uppercase; line-height:.95;
+    }
+    .footer-brand span { color:var(--green); }
+    .footer-col h4 {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.75vw,12px); text-transform:uppercase; letter-spacing:.1em;
+      margin-bottom:clamp(12px,1.5vw,24px); color:var(--green);
+    }
+    .footer-col a {
+      display:block; font-size:clamp(12px,.9vw,14px);
+      color:rgba(237,245,237,.5); margin-bottom:8px; transition:color .3s;
+    }
+    .footer-col a:hover { color:var(--white); }
+    .footer-bottom {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-top:clamp(16px,2vw,32px); border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-bottom p { font-size:clamp(10px,.7vw,12px); color:rgba(237,245,237,.3); text-transform:uppercase; letter-spacing:.05em; }
+
+    /* ─── DIVIDER ────────────────────────────────── */
+    .divider {
+      height:1px; background:linear-gradient(to right, transparent, rgba(255,255,255,.08), transparent);
+      margin:0 var(--mx);
+    }
+
+    /* ─── VIEWPORT TAG ──────────────────────────── */
+    .viewport-tag {
+      position:fixed; bottom:clamp(16px,2vw,32px); left:var(--mx);
+      z-index:50; pointer-events:none;
+      font-family:var(--font-pan); font-size:clamp(8px,.65vw,10px);
+      font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+      color:rgba(93,255,138,.5);
+      transition:opacity .6s;
+    }
+
+    /* ─── MARQUEE ───────────────────────────────── */
+    .marquee-strip {
+      position:relative; z-index:1; overflow:hidden;
+      border-top:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      padding:16px 0;
+    }
+    .marquee-inner {
+      display:flex; gap:clamp(32px,4vw,64px); width:max-content;
+      animation:marquee 20s linear infinite;
+    }
+    .marquee-inner span {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.1em;
+      white-space:nowrap; color:rgba(237,245,237,.35);
+    }
+    .marquee-inner span.hi { color:var(--green); }
+    @keyframes marquee {
+      from { transform:translateX(0); }
+      to   { transform:translateX(-50%); }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Background glow -->
+<div class="bg-glow"></div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Custom scrollbar -->
+<div class="scrollbar" id="scrollbar">
+  <div class="scrollbar-thumb" id="scrollbarThumb"></div>
+</div>
+
+<!-- Viewport section tag -->
+<div class="viewport-tag" id="viewportTag">§ 01 — Future</div>
+
+<!-- ──────────────────────────────────────────────────
+     NAV
+────────────────────────────────────────────────── -->
+<nav class="nav">
+  <a href="#" class="nav-logo">Terra</a>
+  <div class="nav-links">
+    <a href="#why">Why Now</a>
+    <a href="#features">Pillars</a>
+    <a href="#usage">Impact</a>
+    <a href="https://sdgs.un.org" target="_blank">UN SDGs</a>
+    <a href="https://unfccc.int" target="_blank">Climate</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     § 01 — HERO
+══════════════════════════════════════════════ -->
+<section class="hero" id="hero" data-section="§ 01 — Future">
+  <div class="hero-title-wrap">
+    <div class="hero-wordmark">
+      <span>S</span><span>U</span><span>S</span><span>T</span><span>A</span><span>I</span><span>N</span>
+    </div>
+
+    <div class="hero-subtitle-wrap">
+      <div class="reveal" data-animate>
+        <p class="h3">Sustainable Future</p>
+      </div>
+      <div class="reveal" data-animate style="--d:.15s">
+        <p class="p-xs" style="margin-top:8px;">Forging a livable world for every generation &mdash; starting now.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="scroll-hint">
+      <div class="scroll-wheel"></div>
+      <div class="reveal" data-animate><p>scroll</p></div>
+      <div class="reveal" data-animate><p>to explore</p></div>
+    </div>
+
+    <div class="hero-description" style="text-align:center;">
+      <div class="reveal" data-animate>
+        <p class="p-s">A movement for clean energy,</p>
+      </div>
+      <div class="reveal" data-animate>
+        <p class="p-s">green cities &amp; <a href="https://unfccc.int" target="_blank" class="contrast semi-bold">planetary health</a></p>
+      </div>
+    </div>
+
+    <div class="hero-ctas">
+      <a href="https://sdgs.un.org/goals" target="_blank" class="btn">
+        <span class="btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17l9.2-9.2M17 17V7H7"/>
+          </svg>
+        </span>
+        <span class="btn-label">Explore SDGs</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee strip -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="hi">Terra</span><span>Clean Energy</span><span>Net Zero 2050</span><span>Open Future</span>
+    <span class="hi">Planetary Health</span><span>Carbon Neutral</span><span>Wind · Solar · Hydro</span><span>17 UN SDGs</span>
+    <span class="hi">Terra</span><span>Clean Energy</span><span>Net Zero 2050</span><span>Open Future</span>
+    <span class="hi">Planetary Health</span><span>Carbon Neutral</span><span>Wind · Solar · Hydro</span><span>17 UN SDGs</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     § 02 — WHY NOW
+══════════════════════════════════════════════ -->
+<section class="why-section" id="why" data-section="§ 02 — Why Now">
+  <div class="why-grid">
+    <div class="why-title">
+      <div class="section-tag">02 — Why Now</div>
+      <h2 class="h2">
+        <div class="reveal" data-animate><span>Why act</span></div>
+        <div class="reveal" data-animate><span>now?</span></div>
+      </h2>
+    </div>
+    <div class="why-features">
+      <div class="why-feature fade-up" data-animate>
+        <p class="p">We've heard every reason to delay. Too expensive. Too disruptive. Too uncertain. Historically, those arguments slowed the world down. But the cost of inaction now exceeds the cost of transformation. The window is closing — and the tools to act are already here.</p>
+      </div>
+      <div class="why-feature fade-up d1" data-animate>
+        <h3 class="h4">Build a livable world for all</h3>
+        <p class="p">Sustainability isn't a sacrifice — it's a design upgrade. Cleaner air, stronger communities, more resilient infrastructure. When we build with the planet in mind, we build something worth living in for every generation that follows.</p>
+      </div>
+      <div class="why-feature fade-up d2" data-animate>
+        <h3 class="h4">Normalize regenerative systems</h3>
+        <p class="p">Circularity, regeneration, and zero waste are no longer ideals — they're engineering principles. Give every supply chain, city, and farm the same regenerative foundation and watch ecosystems and economies thrive together.</p>
+      </div>
+      <div class="why-feature fade-up d3" data-animate>
+        <h3 class="h4">Make climate solutions unstoppable</h3>
+        <p class="p">Coordination failures and disconnected efforts have slowed progress for decades. Aligning policy, technology, and community around shared climate goals creates self-reinforcing momentum — the kind that doesn't reverse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════
+     § 03 — PHILOSOPHY
+══════════════════════════════════════════════ -->
+<section class="rethink-section" id="rethink" data-section="§ 03 — Philosophy">
+  <div class="rethink-highlight">
+    <div style="display:flex;justify-content:center;margin-bottom:clamp(24px,3vw,48px);">
+      <div class="section-tag">03 — Philosophy</div>
+    </div>
+    <h2 class="h2">
+      <div class="reveal" data-animate><span>Rethinking</span></div>
+      <div class="reveal" data-animate><span class="contrast">how we exist</span></div>
+    </h2>
+  </div>
+  <div class="rethink-body fade-up" data-animate>
+    <p class="p">We owe a debt to the pioneers — <a href="https://www.greenpeace.org" target="_blank">Greenpeace</a>, the <a href="https://www.ipcc.ch" target="_blank">IPCC</a>, and the grassroots movements that laid the groundwork. But legacy sustainability thinking shares a core limitation: it frames ecology as a constraint on growth, not a foundation for it.</p>
+    <p class="p">Terra takes a different approach. Instead of reducing what we take, we redesign what we build. Every system — energy, food, cities, finance — reimagined to replenish rather than extract. The result? A civilisation that gets stronger every year, not more fragile.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 04 — HORIZONTAL SHOWCASE
+══════════════════════════════════════════════ -->
+<section id="horizontal-scroll" data-section="§ 04 — Key Frontiers">
+  <div class="moving-grid"></div>
+  <div class="horiz-header">
+    <div class="section-tag">04 — Key Frontiers</div>
+    <p class="p-xs grey">Scroll to explore</p>
+  </div>
+  <div class="horizontal-scroll-wrapper">
+    <div class="horizontal">
+      <div><div class="card"><div class="count">01</div><h2>Clean Energy.</h2></div></div>
+      <div><div class="card"><div class="count">02</div><h2>Smart Cities.</h2></div></div>
+      <div><div class="card"><div class="count">03</div><h2>Circular Design.</h2></div></div>
+      <div><div class="card"><div class="count">04</div><h2>Climate Action.</h2></div></div>
+      <div><div class="card"><div class="count">05</div><h2>Green Mobility.</h2></div></div>
+      <div><div class="card"><div class="count">06</div><h2>Regenerative Systems.</h2></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 05 — SOLUTIONS IN ACTION
+══════════════════════════════════════════════ -->
+<section class="solution-section" id="solution" data-section="§ 05 — Solutions">
+  <div class="solution-inner">
+    <div class="solution-text" id="solutionText">
+      <div style="display:flex;justify-content:center;margin-bottom:clamp(16px,2vw,32px);">
+        <div class="section-tag" style="opacity:.6;">05 — Solutions</div>
+      </div>
+      <span class="h1 solution-line">so we built</span>
+      <span class="h1 solution-line contrast">a better world</span>
+      <span class="h2 solution-line" style="margin-top:.2em;opacity:.5;">as it should be</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 06 — PILLARS (Light theme)
+══════════════════════════════════════════════ -->
+<section class="features-section" id="features" data-section="§ 06 — Pillars">
+  <div class="features-intro">
+    <div class="section-tag dark">06 — Pillars</div>
+    <p class="p-l fade-up" data-animate>Terra is built on <a href="https://sdgs.un.org/goals" target="_blank">open principles</a> designed to align every system — energy, food, cities, finance, and governance — toward collective flourishing, ecological restoration, and long-horizon thinking.</p>
+  </div>
+  <div class="features-grid-wrap">
+    <aside class="features-label">
+      <p class="h3">
+        <span class="reveal" data-animate><span>Terra brings</span></span><br/>
+        <span class="reveal grey" data-animate><span>the change</span></span>
+      </p>
+    </aside>
+    <div class="features-cards" id="featuresGrid">
+      <!-- scanline overlay -->
+      <div class="features-scanline" id="featuresScanline"></div>
+
+      <div class="feature-card" data-fc-num="01"><p class="feature-card-number">01</p><p class="feature-card-text">100% Renewable Energy Grid</p></div>
+      <div class="feature-card" data-fc-num="02"><p class="feature-card-number">02</p><p class="feature-card-text">Zero-Waste Circular Economy</p></div>
+      <div class="feature-card" data-fc-num="03"><p class="feature-card-number">03</p><p class="feature-card-text">Carbon-Negative Cities</p></div>
+      <div class="feature-card" data-fc-num="04"><p class="feature-card-number">04</p><p class="feature-card-text">Regenerative Agriculture</p></div>
+      <div class="feature-card" data-fc-num="05"><p class="feature-card-number">05</p><p class="feature-card-text">Ocean &amp; Biodiversity Protection</p></div>
+      <div class="feature-card" data-fc-num="06"><p class="feature-card-number">06</p><p class="feature-card-text">Equitable Green Finance</p></div>
+      <div class="feature-card" data-fc-num="07"><p class="feature-card-number">07</p><p class="feature-card-text">Climate-Resilient Infrastructure</p></div>
+      <div class="feature-card" data-fc-num="08"><p class="feature-card-number">08</p><p class="feature-card-text">Intergenerational Justice</p></div>
+      <div class="feature-card" data-fc-num="09"><p class="feature-card-number">09</p><p class="feature-card-text">Community-Led Governance</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 07 — TERRA IN ACTION
+══════════════════════════════════════════════ -->
+<section id="inuse-outer" data-section="§ 07 — Terra In Action">
+
+  <div class="iu-logo">Terra<br/><span style="color:var(--green)">In Action</span></div>
+
+  <div class="iu-wrapper">
+
+    <!-- ── INTRO PANEL ── -->
+    <div class="iu-panel iu-intro">
+      <div class="iu-intro-center">
+        <div class="section-tag">07 — In Action</div>
+        <p class="iu-intro-title">Terra<br/><span class="c">In Action</span></p>
+        <div class="iu-line"></div>
+        <p class="iu-intro-hint">scroll right</p>
+      </div>
+    </div>
+
+    <!-- ── 01: Solar Revolution ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#f5c518;"
+         data-url="https://www.iea.org/topics/renewables">
+      <div class="iu-block" style="background:#f5c518;"></div>
+      <div class="iu-huge"  style="color:#f5c518;">SOL</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#f5c518,#b88d00);">
+          ☀
+        </div>
+      </div>
+      <div class="iu-index">07.01 — Solar Revolution</div>
+      <div class="iu-source">
+        <span>Clean Energy</span>Solar Grid
+      </div>
+      <div class="iu-caption">Solar is now the cheapest electricity in history. Utility-scale deployment is reshaping the global energy mix faster than any previous technology.</div>
+      <div class="iu-quote">Power<br/>Redefined</div>
+    </div>
+
+    <!-- ── 02: Forest Regrowth ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#3dba6e;"
+         data-url="https://www.wri.org/initiatives/global-restoration-initiative">
+      <div class="iu-block" style="background:#3dba6e;"></div>
+      <div class="iu-huge"  style="color:#3dba6e;">ROOT</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#3dba6e,#1a6635);">
+          🌿
+        </div>
+      </div>
+      <div class="iu-index">07.02 — Forest Regrowth</div>
+      <div class="iu-source">
+        <span>WRI Initiative</span>Restoration
+      </div>
+      <div class="iu-caption">The Global Restoration Initiative is unlocking the potential of 2 billion hectares of degraded land — restoring watersheds, carbon sinks, and biodiversity at scale.</div>
+      <div class="iu-quote">Roots<br/>Reborn</div>
+    </div>
+
+    <!-- ── 03: Circular Cities ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#1aabcc;"
+         data-url="https://ellenmacarthurfoundation.org/circular-economy/concept">
+      <div class="iu-block" style="background:#1aabcc;"></div>
+      <div class="iu-huge"  style="color:#1aabcc;">LOOP</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#1aabcc,#006680);">
+          ♻
+        </div>
+      </div>
+      <div class="iu-index">07.03 — Circular Economy</div>
+      <div class="iu-source">
+        <span>Ellen MacArthur Foundation</span>Circular
+      </div>
+      <div class="iu-caption">The Ellen MacArthur Foundation is decoupling economic growth from resource consumption — redesigning every product and system to eliminate waste by design.</div>
+      <div class="iu-quote">Zero<br/>Waste</div>
+    </div>
+
+    <!-- ── 04: Ocean Guardians ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#0047ab;"
+         data-url="https://ocean.org">
+      <div class="iu-block" style="background:#0047ab;"></div>
+      <div class="iu-huge"  style="color:#0047ab;">DEEP</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#0047ab,#001d6e);">
+          🌊
+        </div>
+      </div>
+      <div class="iu-index">07.04 — Ocean Health</div>
+      <div class="iu-source">
+        <span>Ocean Conservation</span>Deep Blue
+      </div>
+      <div class="iu-caption">Covering 71% of Earth's surface, healthy oceans absorb 30% of CO₂ and generate half our oxygen. Protecting them is protecting ourselves.</div>
+      <div class="iu-quote">Blue<br/>Planet</div>
+    </div>
+
+    <!-- ── 05: Climate Justice ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#e85d3a;"
+         data-url="https://www.climatecouncil.org.au">
+      <div class="iu-block" style="background:#e85d3a;"></div>
+      <div class="iu-huge"  style="color:#e85d3a;">JUST</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#e85d3a,#8c2010);">
+          ⚖
+        </div>
+      </div>
+      <div class="iu-index">07.05 — Climate Justice</div>
+      <div class="iu-source">
+        <span>People &amp; Planet</span>Equity
+      </div>
+      <div class="iu-caption">Climate change disproportionately impacts the communities least responsible for it. Justice means ensuring the transition lifts every community, not just the privileged few.</div>
+      <div class="iu-quote">Equity<br/>First</div>
+    </div>
+
+  </div><!-- /.iu-wrapper -->
+
+  <div id="iu-exit-overlay"></div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 08 — IMPACT BY THE NUMBERS
+══════════════════════════════════════════════ -->
+<section class="stats-section" id="usage" data-section="§ 08 — Impact">
+  <div style="padding:0 var(--mx); margin-bottom:clamp(40px,5vw,80px);">
+    <div class="section-tag">08 — By the numbers</div>
+  </div>
+  <div class="stats-grid">
+    <div class="fade-up d1" id="stat-0" data-animate>
+      <p class="stat-number" data-count="195">0</p>
+      <p class="stat-label">Nations Committed</p>
+    </div>
+    <div class="fade-up d2" id="stat-1" data-animate>
+      <p class="stat-number" data-count="17">0</p>
+      <p class="stat-label">UN Sustainable Goals</p>
+    </div>
+    <div class="fade-up d3" id="stat-2" data-animate>
+      <p class="stat-number">1.5°</p>
+      <p class="stat-label">Paris Agreement Target</p>
+    </div>
+    <div class="fade-up d4" id="stat-3" data-animate>
+      <p class="stat-number">2050</p>
+      <p class="stat-label">Net Zero Deadline</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════
+     § 09 — PATHWAYS TO ACTION
+══════════════════════════════════════════════ -->
+<section class="code-section" id="quickstart" data-section="§ 09 — Take Action">
+  <div class="code-wrap">
+    <div class="section-tag">09 — Take Action</div>
+    <h3 class="h3 code-label">
+      <span class="reveal" data-animate><span>Pathways to action</span></span>
+    </h3>
+
+    <div class="code-tabs">
+      <button class="code-tab active" data-tab="individual">Individual</button>
+      <button class="code-tab" data-tab="community">Community</button>
+      <button class="code-tab" data-tab="policy">Policy</button>
+    </div>
+
+    <div class="code-panel active fade-up" data-tab-panel="individual" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Decarbonise Your Home</strong><span>Switch to renewable electricity, heat pumps, and induction cooking. The average household can cut emissions by 40% in a single year.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>Plant-Rich Diet</strong><span>Food accounts for 26% of global emissions. Shifting toward plant-based meals is one of the highest-impact personal actions available.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Green Mobility</strong><span>Walk, cycle, or take public transit. Where a vehicle is needed, choose electric. Aviation offsets are the last resort, not the first.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Vote &amp; Divest</strong><span>Support climate-forward candidates and move savings to green banks and ESG funds. Capital is the fastest lever we have.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-panel fade-up" data-tab-panel="community" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Community Energy Cooperatives</strong><span>Organise neighbourhood solar or wind co-ops. Shared ownership lowers costs, builds resilience, and keeps value local.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>Urban Food Forests</strong><span>Transform underused land into productive ecosystems. Food forests sequester carbon, reduce heat islands, and feed communities simultaneously.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Repair &amp; Share Economy</strong><span>Launch repair cafés, tool libraries, and clothing swaps. Circularity starts at the neighbourhood scale before it becomes national policy.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Climate Education</strong><span>Schools, workshops, and open events that build climate literacy turn awareness into coordinated, sustained community action.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-panel fade-up" data-tab-panel="policy" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Carbon Pricing</strong><span>Put a meaningful price on carbon emissions. Revenue can fund just-transition programmes, keeping the policy fair and durable across political cycles.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>End Fossil Fuel Subsidies</strong><span>$7 trillion in annual fossil fuel subsidies distort the market. Redirecting even a fraction to clean energy accelerates the transition dramatically.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Green Building Codes</strong><span>Mandatory net-zero standards for new construction and deep retrofits for existing stock. Buildings account for 40% of global energy use.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Nature-Based Standards</strong><span>Embed biodiversity net-gain requirements into planning law. Development should leave nature better than it found it — by law, not by choice.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 10 — FOOTER
+══════════════════════════════════════════════ -->
+<footer class="footer" id="footer" data-section="§ 10 — Footer">
+  <div class="footer-top">
+    <div>
+      <p class="footer-brand">Ter<span>ra</span></p>
+      <p class="p-s" style="color:rgba(237,245,237,.4);margin-top:16px;max-width:260px;">A sustainable future as it should be. Open-source thinking, accessible action, regenerative by design.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="https://sdgs.un.org" target="_blank">UN SDGs</a>
+      <a href="https://unfccc.int" target="_blank">UNFCCC</a>
+      <a href="https://www.ipcc.ch" target="_blank">IPCC Reports</a>
+    </div>
+    <div class="footer-col">
+      <h4>Frontiers</h4>
+      <a href="#">Clean Energy</a>
+      <a href="#">Green Cities</a>
+      <a href="#">Ocean Health</a>
+      <a href="#">Circular Economy</a>
+    </div>
+    <div class="footer-col">
+      <h4>Movement</h4>
+      <a href="https://twitter.com" target="_blank">Twitter / X</a>
+      <a href="https://www.greenpeace.org" target="_blank">Greenpeace</a>
+      <a href="#">Newsletter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 terra.earth. All rights reserved.</p>
+    <p>A sustainable future, as it should be.</p>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════ -->
+<script>
+  // ─── SINGLE LENIS INSTANCE (GSAP-INTEGRATED) ────────────────
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({
+    lerp: 0.08,
+    smoothWheel: true,
+    wheelMultiplier: 1,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+
+  gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+  gsap.ticker.lagSmoothing(0);
+
+  // ─── PROGRESS BAR + SCROLLBAR ───────────────────────────────
+  const progressBar  = document.getElementById('progressBar');
+  const scrollbar    = document.getElementById('scrollbar');
+  const scrollThumb  = document.getElementById('scrollbarThumb');
+  let sbTimeout;
+
+  lenis.on('scroll', (e) => {
+    progressBar.style.transform = `scaleX(${e.progress})`;
+
+    scrollbar.classList.add('visible');
+    clearTimeout(sbTimeout);
+    sbTimeout = setTimeout(() => scrollbar.classList.remove('visible'), 1200);
+
+    const vh = window.innerHeight;
+    const docH = document.documentElement.scrollHeight;
+    const thumbH = Math.max(vh * (vh / docH), 32);
+    const thumbTop = e.progress * (vh - thumbH);
+    scrollThumb.style.height = thumbH + 'px';
+    scrollThumb.style.transform = `translateY(${thumbTop}px)`;
+  });
+
+  // ─── VIEWPORT TAG ────────────────────────────────────────────
+  const viewportTag = document.getElementById('viewportTag');
+  const sections    = [...document.querySelectorAll('[data-section]')];
+
+  lenis.on('scroll', () => {
+    const mid = window.innerHeight / 2;
+    let current = sections[0];
+    sections.forEach(s => {
+      const rect = s.getBoundingClientRect();
+      if (rect.top <= mid) current = s;
+    });
+    viewportTag.textContent = current.dataset.section;
+  });
+
+  // ─── INTERSECTION OBSERVER ──────────────────────────────────
+  const animEls = document.querySelectorAll('[data-animate]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  animEls.forEach(el => io.observe(el));
+
+  // ─── HERO INITIAL REVEAL ────────────────────────────────────
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.hero [data-animate]').forEach((el, i) => {
+        setTimeout(() => el.classList.add('in'), i * 120);
+      });
+    }, 800);
+  });
+
+  // ─── WHY SECTION PARALLAX ───────────────────────────────────
+  const whySection = document.querySelector('.why-section');
+
+  gsap.to(whySection, {
+    backgroundPosition: '50% 100%',
+    ease: 'none',
+    scrollTrigger: {
+      trigger: whySection,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: true
+    }
+  });
+
+  // ─── SOLUTION PARALLAX ZOOM ─────────────────────────────────
+  const solutionSection = document.getElementById('solution');
+  const solutionText    = document.getElementById('solutionText');
+
+  lenis.on('scroll', () => {
+    if (!solutionSection || !solutionText) return;
+    const rect = solutionSection.getBoundingClientRect();
+    const h = solutionSection.offsetHeight;
+    const vh = window.innerHeight;
+    const raw = (vh - rect.top) / (h + vh);
+    const p = Math.max(0, Math.min(1, raw));
+    const scale = 0.7 + p * 0.45;
+    const opacity = p < 0.1 ? p * 10 : p > 0.85 ? (1 - p) * 6.67 : 1;
+    solutionText.style.transform = `scale(${scale})`;
+    solutionText.style.opacity   = Math.max(0, Math.min(1, opacity));
+  });
+
+  // ─── ANCHOR LINKS ────────────────────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -80 }); }
+    });
+  });
+
+  // ─── COUNTER ANIMATION ───────────────────────────────────────
+  const counters = [...document.querySelectorAll('[data-count]')];
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el  = entry.target;
+      const end = parseInt(el.getAttribute('data-count'));
+      let cur   = 0;
+      const inc = end / 60;
+      const t   = setInterval(() => {
+        cur += inc;
+        if (cur >= end) { cur = end; clearInterval(t); }
+        el.textContent = end >= 1000
+          ? Math.floor(cur).toLocaleString() + '+'
+          : Math.floor(cur);
+      }, 16);
+      cio.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cio.observe(c));
+
+  // ─── CODE TABS ───────────────────────────────────────────────
+  document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-tab-panel="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  // ─── GSAP: §04 HORIZONTAL SCROLL ────────────────────────────
+  (function initHorizontalScroll() {
+    const hSection = document.querySelector('.horizontal');
+    if (!hSection) return;
+
+    gsap.to('.horizontal', {
+      x: () => -(hSection.scrollWidth - window.innerWidth),
+      scrollTrigger: {
+        trigger: '.horizontal',
+        start: 'center center',
+        end: () => '+=' + hSection.scrollWidth,
+        pin: '#horizontal-scroll',
+        scrub: true,
+        invalidateOnRefresh: true,
+      }
+    });
+
+    document.querySelectorAll('.card').forEach((card) => {
+      gsap.from(card, {
+        x: 200, opacity: 0, duration: 0.8,
+        scrollTrigger: {
+          trigger: card,
+          start: 'top bottom',
+          toggleActions: 'play none none reverse',
+        }
+      });
+    });
+  })();
+
+  // ─── § 07 HORIZONTAL SCROLL ─────────────────────────────────
+  (function initInuseHorizontal() {
+    const outer       = document.getElementById('inuse-outer');
+    const panels      = gsap.utils.toArray('.iu-panel');
+    const sites       = gsap.utils.toArray('.iu-site');
+    const exitOverlay = document.getElementById('iu-exit-overlay');
+
+    if (!outer || !panels.length) return;
+
+    const totalPanels  = panels.length;
+    const scrollDist   = () => window.innerWidth * (totalPanels - 1);
+
+    const iuTween = gsap.to(panels, {
+      xPercent: -100 * (totalPanels - 1),
+      ease:     'none',
+      scrollTrigger: {
+        trigger:      outer,
+        pin:          true,
+        anticipatePin: 1,
+        scrub:        0.8,
+        snap: {
+          snapTo:   1 / (totalPanels - 1),
+          duration: { min: 0.25, max: 0.55 },
+          delay:    0.08,
+          ease:     'power2.inOut',
+        },
+        start:  'top top',
+        end:    () => '+=' + scrollDist(),
+        invalidateOnRefresh: true
+      }
+    });
+
+    gsap.to('.iu-logo', {
+      fontSize: '1.4rem',
+      top:      '1.2rem',
+      scrollTrigger: {
+        trigger: outer,
+        start:   'top top',
+        end:     () => '+=' + window.innerWidth,
+        scrub:   0.5,
+      }
+    });
+
+    gsap.to('.iu-line', {
+      height: '12rem',
+      scrollTrigger: {
+        trigger: '.iu-line',
+        scrub:   0.5,
+        start:   'center center',
+        end:     () => '+=' + window.innerWidth * 1.5,
+      }
+    });
+
+    const lastPanelStart = window.innerWidth * (totalPanels - 2);
+    const lastPanelEnd   = window.innerWidth * (totalPanels - 1);
+
+    gsap.fromTo(exitOverlay,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger:      outer,
+          start:        () => `top+=${lastPanelStart} top`,
+          end:          () => `top+=${lastPanelEnd} top`,
+          scrub:        0.6,
+          invalidateOnRefresh: true,
+        }
+      }
+    );
+
+    sites.forEach(el => {
+
+      gsap.to(el.querySelector('.iu-block'), {
+        x: 0, ease: 'none',
+        scrollTrigger: {
+          containerAnimation: iuTween,
+          trigger: el.querySelector('.iu-block'),
+          start:   'top bottom',
+          end:     '+=' + window.innerWidth,
+          scrub:   0.5,
+        }
+      });
+
+      gsap.to(el.querySelector('.iu-shape'), {
+        y: 0, ease: 'none',
+        scrollTrigger: {
+          containerAnimation: iuTween,
+          trigger: el.querySelector('.iu-shape'),
+          start:   'top bottom',
+          end:     '+=50%',
+          scrub:   0.5,
+        }
+      });
+
+      gsap.to(el.querySelector('.iu-huge'), {
+        y: 0, ease: 'none',
+        scrollTrigger: {
+          containerAnimation: iuTween,
+          trigger: el.querySelector('.iu-huge'),
+          start:   'top bottom',
+          end:     '+=100%',
+          scrub:   0.5,
+        }
+      });
+
+      gsap.to(el.querySelector('.iu-caption'), {
+        x: 0, y: 0,
+        scrollTrigger: {
+          containerAnimation: iuTween,
+          trigger: el.querySelector('.iu-caption'),
+          start:   'top bottom',
+          end:     '+=1000',
+          scrub:   0.5,
+        }
+      });
+
+      gsap.to(el.querySelector('.iu-source'), {
+        y: 0, ease: 'none',
+        scrollTrigger: {
+          containerAnimation: iuTween,
+          trigger: el.querySelector('.iu-source'),
+          start:   'top bottom',
+          end:     '+=10%',
+          scrub:   0.5,
+        }
+      });
+
+      gsap.to(el.querySelector('.iu-quote'), {
+        y: 0, ease: 'none',
+        scrollTrigger: {
+          containerAnimation: iuTween,
+          trigger: el.querySelector('.iu-quote'),
+          start:   'top bottom',
+          end:     '+=20%',
+          scrub:   0.5,
+        }
+      });
+
+    });
+
+    sites.forEach(el => {
+      el.addEventListener('click', () => {
+        const url = el.getAttribute('data-url');
+        if (url) window.open(url, '_blank');
+      });
+    });
+
+  })();
+
+  // ─── VELOCITY SKEW EFFECT ────────────────────────────────────
+  let currentSkew = 0;
+  lenis.on('scroll', ({ velocity }) => {
+    const target = velocity * 0.4;
+    currentSkew += (target - currentSkew) * 0.1;
+    document.querySelectorAll('.card').forEach(c => {
+      gsap.set(c, { skewY: currentSkew });
+    });
+  });
+
+  // ─── § 06 FEATURES GRID ANIMATION ───────────────────────────
+  (function initFeaturesGridAnim() {
+    const grid      = document.getElementById('featuresGrid');
+    const cards     = gsap.utils.toArray('.feature-card');
+    const scanline  = document.getElementById('featuresScanline');
+
+    if (!grid || !cards.length) return;
+
+    gsap.set(cards, {
+      opacity: 0,
+      y: 48,
+      scale: 0.94,
+      clipPath: 'inset(0 0 100% 0)',
+    });
+
+    const nums = cards.map(c => c.querySelector('.feature-card-number'));
+    gsap.set(nums, { opacity: 0, y: 20, scale: 0.85 });
+
+    const texts = cards.map(c => c.querySelector('.feature-card-text'));
+    gsap.set(texts, { opacity: 0, y: 10 });
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: grid,
+        start: 'top 78%',
+        end:   'bottom 25%',
+        toggleActions: 'play none none none',
+      }
+    });
+
+    tl.fromTo(scanline,
+      { top: '0%',   opacity: 0.7 },
+      { top: '100%', opacity: 0,
+        duration: 0.7, ease: 'none' },
+      0
+    );
+
+    tl.to(cards, {
+      opacity:  1,
+      y:        0,
+      scale:    1,
+      clipPath: 'inset(0 0 0% 0)',
+      duration: 0.72,
+      ease:     'power3.out',
+      stagger: {
+        amount: 0.65,
+        grid:   [3, 3],
+        from:   'start',
+        ease:   'power1.inOut',
+      },
+    }, 0.05);
+
+    tl.to(nums, {
+      opacity:  1,
+      y:        0,
+      scale:    1,
+      duration: 0.5,
+      ease:     'back.out(2)',
+      stagger: {
+        amount: 0.55,
+        grid:   [3, 3],
+        from:   'start',
+      },
+      onStart() {
+        nums.forEach((num, i) => {
+          const finalVal = (i + 1).toString().padStart(2, '0');
+          let frame = 0;
+          const totalFrames = 16 + i * 2;
+          const chars = '0123456789';
+          const interval = setInterval(() => {
+            if (frame >= totalFrames) {
+              num.textContent = finalVal;
+              clearInterval(interval);
+              return;
+            }
+            num.textContent =
+              chars[Math.floor(Math.random() * 10)] +
+              chars[Math.floor(Math.random() * 10)];
+            frame++;
+          }, 32);
+        });
+      }
+    }, 0.18);
+
+    tl.to(texts, {
+      opacity: 1,
+      y:       0,
+      duration: 0.45,
+      ease:    'power2.out',
+      stagger: {
+        amount: 0.55,
+        grid:   [3, 3],
+        from:   'start',
+      },
+    }, 0.32);
+
+    tl.call(() => {
+      cards.forEach((card, i) => {
+        const delay = i * 0.072;
+        setTimeout(() => {
+          card.classList.add('fc-shimmer');
+          setTimeout(() => card.classList.add('fc-line'), 80);
+          setTimeout(() => card.classList.remove('fc-shimmer'), 1100);
+        }, delay * 1000);
+      });
+    }, null, '>');
+
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        gsap.to(card, { y: -5, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+      });
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card, { y: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+      });
+    });
+
+  })();
+
+  // ─── HERO PARALLAX ───────────────────────────────────────────
+  const hero = document.querySelector('.hero');
+
+  gsap.to(hero, {
+    backgroundPosition: '50% 100%',
+    ease: 'none',
+    scrollTrigger: {
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom top',
+      scrub: true
+    }
+  });
+
+
+  // ─── RETHINK SECTION CINEMATIC UPGRADE ──────────
+  const rethinkSection = document.querySelector('.rethink-section');
+  const rethinkHighlight = document.querySelector('.rethink-highlight');
+  const rethinkBody = document.querySelector('.rethink-body');
+  const rethinkHeading = document.querySelector('.rethink-highlight .h2');
+
+  if (rethinkSection && rethinkHighlight && rethinkBody && rethinkHeading) {
+    gsap.to(rethinkSection, {
+      backgroundPosition: "50% 100%",
+      ease: "none",
+      scrollTrigger: {
+        trigger: rethinkSection,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+
+    gsap.fromTo(rethinkHeading,
+      {
+        scale: 0.88,
+        y: 90,
+        opacity: 0
+      },
+      {
+        scale: 1,
+        y: 0,
+        opacity: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: rethinkHighlight,
+          start: "top 80%",
+          end: "top 35%",
+          scrub: 1.2
+        }
+      }
+    );
+
+    gsap.fromTo(rethinkBody,
+      {
+        y: 80,
+        opacity: 0
+      },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: rethinkBody,
+          start: "top 85%",
+          end: "top 45%",
+          scrub: 1
+        }
+      }
+    );
+
+    gsap.to(rethinkHighlight, {
+      y: -60,
+      ease: "none",
+      scrollTrigger: {
+        trigger: rethinkSection,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+
+    gsap.to(rethinkBody, {
+      y: -30,
+      ease: "none",
+      scrollTrigger: {
+        trigger: rethinkSection,
+        start: "top center",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  }
+
+
+  // ─── SOLUTION SECTION PARALLAX ──────────────────
+  if (solutionSection) {
+    gsap.to(solutionSection, {
+      backgroundPosition: "50% 100%",
+      ease: "none",
+      scrollTrigger: {
+        trigger: solutionSection,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  }
+
+
+  // ─── PARALLAX FOR PILLARS ────────────────────────
+  const pillarsSection = document.querySelector('.features-section');
+
+  if (pillarsSection) {
+    gsap.to(pillarsSection, {
+      backgroundPosition: "50% 30%",
+      ease: "none",
+      scrollTrigger: {
+        trigger: pillarsSection,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true
+      }
+    });
+  }
+
+  // ─── FINAL REFRESH ───────────────────────────────────────────
+  ScrollTrigger.refresh();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Axon – AI in Daily Life</title>
+  <meta name="description" content="Axon explores how artificial intelligence is reshaping every moment of daily life — from the bedroom to the boardroom, from healthcare to creativity." />
+
+  <!-- Lenis CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.21/dist/lenis.css" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis JS -->
+  <script src="https://unpkg.com/lenis@1.3.21/dist/lenis.min.js"></script>
+
+  <style>
+    /* ─── VARIABLES & RESET ─────────────────────── */
+    :root {
+      --black:   #08090f;
+      --white:   #eef1ff;
+      --cyan:    #38d4ff;
+      --cyan-0:  rgba(56,212,255,0);
+      --grey:    #5a6478;
+      --card-bg: rgba(238,241,255,0.05);
+
+      --font-anton:   'Anton', sans-serif;
+      --font-pan:     'Panchang', sans-serif;
+      --font-body:    'Roboto', sans-serif;
+
+      --ease-expo:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-expo: cubic-bezier(0.87, 0, 0.13, 1);
+
+      --mx:  clamp(16px, 4.2vw, 80px);
+      --gap: clamp(8px, 1.4vw, 24px);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: auto;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    ul, li { list-style: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    /* ─── TYPOGRAPHY ────────────────────────────── */
+    .h1 { font-family:var(--font-anton); font-size:clamp(48px,8.5vw,160px); line-height:.95; text-transform:uppercase; letter-spacing:-.02em; }
+    .h2 { font-family:var(--font-anton); font-size:clamp(36px,5.5vw,96px);  line-height:1;   text-transform:uppercase; letter-spacing:-.01em; }
+    .h3 { font-family:var(--font-pan);   font-weight:600; font-size:clamp(14px,1.8vw,32px);  text-transform:uppercase; }
+    .h4 { font-family:var(--font-pan);   font-weight:600; font-size:clamp(14px,1.4vw,24px); }
+    .p   { font-size:clamp(14px,1.25vw,20px); line-height:1.6; font-weight:300; }
+    .p-l { font-size:clamp(18px,2.2vw,40px);  line-height:1.4; font-weight:300; }
+    .p-s { font-size:clamp(12px,1vw,16px);    line-height:1.6; }
+    .p-xs{ font-size:clamp(10px,.8vw,13px);   line-height:1.6; text-transform:uppercase; letter-spacing:.05em; }
+
+    .contrast  { color:var(--cyan); }
+    .grey      { color:var(--grey); }
+    .semi-bold { font-weight:500; }
+
+    /* ─── LAYOUT ────────────────────────────────── */
+    .l-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); padding:0 var(--mx); }
+    .l-block{ padding:0 var(--mx); }
+
+    /* ─── SECTION LABEL BADGE ───────────────────── */
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-pan);
+      font-size: clamp(9px, .7vw, 11px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--cyan);
+      padding: 6px 12px;
+      border: 1px solid rgba(56,212,255,.25);
+      border-radius: 999px;
+      margin-bottom: clamp(24px, 3vw, 48px);
+      background: rgba(56,212,255,.05);
+    }
+    .section-tag::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      display: block;
+    }
+    .section-tag.dark {
+      color: var(--black);
+      border-color: rgba(8,9,15,.15);
+      background: rgba(8,9,15,.04);
+    }
+    .section-tag.dark::before { background: var(--black); }
+
+    /* ─── PROGRESS BAR ──────────────────────────── */
+    .progress-bar {
+      position: fixed; top:0; left:0; height:2px;
+      background: var(--cyan); z-index:9999;
+      transform-origin: left; transform: scaleX(0); width:100%;
+      transition: transform .05s linear;
+    }
+
+    /* ─── CUSTOM SCROLLBAR ──────────────────────── */
+    .scrollbar {
+      position:fixed; top:0; right:0; width:3px; height:100vh;
+      z-index:9999; opacity:0; transition:opacity .4s;
+    }
+    .scrollbar.visible { opacity:1; }
+    .scrollbar-thumb {
+      width:100%; background:var(--cyan); border-radius:2px;
+      transform-origin: top;
+    }
+
+    /* ─── RADIAL GLOW ───────────────────────────── */
+    .bg-glow {
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+    }
+    .bg-glow::after {
+      content:''; position:absolute;
+      top:50%; left:50%; transform:translate(-50%,-10%);
+      width:200vw; height:100vw;
+      background:radial-gradient(ellipse at center, var(--cyan) 0%, var(--cyan-0) 60%);
+      opacity:.04;
+    }
+
+    /* ─── NEURAL GRID OVERLAY (replaces simple glow) ── */
+    .neural-grid {
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        linear-gradient(to right, rgba(56,212,255,.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,212,255,.025) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 1;
+    }
+
+    /* ─── REVEAL ANIMATIONS ─────────────────────── */
+    .reveal { overflow:hidden; }
+    .reveal > * {
+      transform: translateY(110%);
+      transition: transform 1.2s var(--ease-expo);
+      display: inline-block;
+    }
+    .reveal.in > * { transform: translateY(0); }
+
+    .fade-up {
+      opacity:0; transform:translateY(60px);
+      transition: opacity 1s var(--ease-expo), transform 1.2s var(--ease-expo);
+    }
+    .fade-up.in { opacity:1; transform:translateY(0); }
+
+    .d1 { transition-delay:.1s; }
+    .d2 { transition-delay:.2s; }
+    .d3 { transition-delay:.3s; }
+    .d4 { transition-delay:.4s; }
+    .d5 { transition-delay:.5s; }
+
+    /* ─── NAV ───────────────────────────────────── */
+    .nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:clamp(12px,1.5vw,28px) var(--mx);
+      display:flex; justify-content:space-between; align-items:center;
+      mix-blend-mode:difference;
+    }
+    .nav-logo {
+      font-family:var(--font-anton); font-size:clamp(18px,1.5vw,28px);
+      text-transform:uppercase; letter-spacing:.1em; color:#fff;
+    }
+    .nav-links { display:flex; gap:clamp(16px,2.5vw,48px); }
+    .nav-links a {
+      font-weight:500; font-size:clamp(10px,.85vw,14px);
+      text-transform:uppercase; letter-spacing:.08em; color:#fff;
+      position:relative; padding-bottom:2px;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:0; left:0;
+      width:0; height:1px; background:var(--cyan);
+      transition:width .6s var(--ease-expo);
+    }
+    .nav-links a:hover::after { width:100%; }
+    @media(max-width:768px){ .nav-links { display:none; } }
+
+    /* ─── HERO ──────────────────────────────────── */
+    .hero {
+      position:relative; height:100svh; z-index:1;
+      display:flex; flex-direction:column; justify-content:space-between;
+    }
+
+    /* Hero animated circuit-line background */
+    .hero-bg-img {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      opacity:0;
+      animation: heroBgReveal 2.4s var(--ease-expo) 0.4s forwards;
+      overflow:hidden;
+    }
+    .hero-bg-img::after {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 55% 55% at 50% 40%, rgba(56,212,255,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 30% at 80% 20%, rgba(56,212,255,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 25% 25% at 20% 75%, rgba(56,212,255,0.04) 0%, transparent 60%);
+    }
+    @keyframes heroBgReveal {
+      from { opacity:0; }
+      to   { opacity:1; }
+    }
+    .hero-bg-tint {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      background: linear-gradient(
+        to bottom,
+        rgba(8,9,15,0.6) 0%,
+        rgba(8,9,15,0.15) 45%,
+        rgba(8,9,15,0.8) 100%
+      );
+    }
+    .hero-title-wrap, .hero-subtitle-wrap, .hero-bottom { position:relative; z-index:1; }
+    .hero-title-wrap { padding-top:clamp(80px,12vh,160px); text-align:center; }
+
+    /* Hero wordmark */
+    .hero-wordmark {
+      font-family: var(--font-anton);
+      font-size: clamp(68px, 15vw, 220px);
+      text-transform: uppercase;
+      letter-spacing: -.04em;
+      line-height: .88;
+      text-align: center;
+      display: block;
+      color: var(--cyan);
+    }
+    .hero-wordmark span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: wordReveal 1.8s var(--ease-expo) forwards;
+    }
+    .hero-wordmark span:nth-child(1){ animation-delay:.08s; }
+    .hero-wordmark span:nth-child(2){ animation-delay:.18s; }
+    .hero-wordmark span:nth-child(3){ animation-delay:.28s; }
+    .hero-wordmark span:nth-child(4){ animation-delay:.38s; }
+    .hero-wordmark span:nth-child(5){ animation-delay:.48s; }
+    .hero-wordmark span:nth-child(6){ animation-delay:.58s; }
+    .hero-wordmark span:nth-child(7){ animation-delay:.68s; }
+
+    @keyframes wordReveal {
+      from { opacity:0; transform:translateY(40px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .hero-subtitle-wrap { text-align:center; margin-top:clamp(12px,2vw,32px); }
+    .hero-bottom {
+      padding:0 var(--mx) clamp(24px,3vw,48px);
+      display:grid; grid-template-columns:1fr 2fr 1fr; align-items:end; gap:var(--gap);
+    }
+    @media(max-width:768px){ .hero-bottom { grid-template-columns:1fr; gap:16px; } }
+    .scroll-hint { display:flex; flex-direction:column; gap:4px; }
+    @media(max-width:768px){ .scroll-hint { display:none; } }
+    .scroll-hint p { font-size:clamp(10px,.75vw,12px); text-transform:uppercase; letter-spacing:.1em; font-weight:400; }
+
+    .scroll-wheel {
+      width:22px; height:34px;
+      border:1.5px solid rgba(255,255,255,.3);
+      border-radius:12px;
+      position:relative; margin-bottom:8px;
+    }
+    .scroll-wheel::after {
+      content:''; position:absolute; top:5px; left:50%; transform:translateX(-50%);
+      width:3px; height:6px; background:var(--cyan); border-radius:2px;
+      animation: wheelScroll 1.8s var(--ease-expo) infinite;
+    }
+    @keyframes wheelScroll {
+      0%   { opacity:1; transform:translateX(-50%) translateY(0); }
+      60%  { opacity:0; transform:translateX(-50%) translateY(12px); }
+      100% { opacity:0; transform:translateX(-50%) translateY(0); }
+    }
+
+    .hero-description p { font-size:clamp(12px,1vw,16px); line-height:1.6; }
+    .hero-ctas { display:flex; justify-content:flex-end; }
+    @media(max-width:768px){ .hero-ctas{ justify-content:flex-start; } }
+
+    /* ─── BUTTON ────────────────────────────────── */
+    .btn {
+      display:inline-flex; align-items:center;
+      font-family:var(--font-body); font-weight:900;
+      font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.04em;
+      color:var(--black); cursor:pointer; border:none; background:none; overflow:hidden;
+    }
+    .btn-icon {
+      width:clamp(36px,3.3vw,48px); height:clamp(36px,3.3vw,48px);
+      background:var(--black); border:1px solid var(--cyan);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; transition:border-color .6s var(--ease-expo); position:relative; z-index:2;
+    }
+    .btn-icon svg { width:clamp(14px,1.4vw,20px); height:clamp(14px,1.4vw,20px); color:var(--cyan); transition:color .6s var(--ease-expo); }
+    .btn-label {
+      position:relative; z-index:2; padding:0 clamp(12px,1.5vw,24px);
+      height:clamp(36px,3.3vw,48px); display:flex; align-items:center;
+      background:var(--cyan); transition:background .6s var(--ease-expo);
+    }
+    .btn:hover .btn-label { background:var(--white); }
+    .btn:hover .btn-icon  { border-color:var(--white); }
+    .btn:hover .btn-icon svg { color:var(--white); }
+
+    /* ─── WHY SECTION ───────────────────────────── */
+    .why-section {
+      position:relative; z-index:1;
+      padding:clamp(80px,12vw,200px) 0;
+    }
+    .why-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); padding:0 var(--mx); }
+    .why-title { grid-column:1/5; position:sticky; top:30vh; align-self:start; }
+    @media(max-width:768px){ .why-title { grid-column:1/-1; position:relative; top:0; margin-bottom:48px; } }
+    .why-features { grid-column:6/13; display:flex; flex-direction:column; gap:clamp(48px,6vw,120px); }
+    @media(max-width:768px){ .why-features { grid-column:1/-1; } }
+    .why-feature {
+      padding-bottom:clamp(32px,4vw,80px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .why-feature:last-child { border-bottom:none; }
+    .why-feature h3 { margin-bottom:clamp(12px,1.2vw,20px); }
+    .why-feature p  { color:rgba(238,241,255,.7); }
+
+    /* Why sidebar glow */
+    .why-img-reveal {
+      width:100%; aspect-ratio:16/10;
+      border-radius:4px;
+      margin-top:clamp(28px,3vw,48px);
+      opacity:0; transform:translateY(24px);
+      transition: opacity 1.2s var(--ease-expo) 0.3s, transform 1.4s var(--ease-expo) 0.3s;
+      overflow:hidden; position:relative;
+      background: linear-gradient(135deg, rgba(56,212,255,0.08) 0%, rgba(8,9,15,0.95) 100%);
+      border: 1px solid rgba(56,212,255,.15);
+    }
+    .why-img-reveal::before {
+      content:'';
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 60% 60% at 50% 50%, rgba(56,212,255,0.12) 0%, transparent 70%);
+    }
+    /* Circuit lines decoration */
+    .why-img-reveal::after {
+      content:'';
+      position:absolute; inset:0;
+      background-image:
+        linear-gradient(to right, rgba(56,212,255,.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,212,255,.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .why-title.in .why-img-reveal { opacity:1; transform:translateY(0); }
+
+    /* ─── RETHINK SECTION ───────────────────────── */
+    .rethink-section {
+      position:relative; z-index:1;
+      padding:clamp(60px,8vw,160px) 0;
+    }
+    .rethink-highlight {
+      text-align:center;
+      padding:clamp(80px,15vh,200px) var(--mx);
+      position:relative; overflow:hidden;
+    }
+    .rethink-highlight::before {
+      content:'';
+      position:absolute; inset:-20%; z-index:0;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 50%, rgba(56,212,255,0.06) 0%, transparent 70%);
+    }
+    /* Animated scan line effect */
+    .rethink-highlight::after {
+      content:'';
+      position:absolute; left:0; right:0; height:1px;
+      background:linear-gradient(90deg, transparent, rgba(56,212,255,0.4), transparent);
+      top:0;
+      animation: scanDown 4s linear infinite;
+      z-index:0;
+    }
+    @keyframes scanDown {
+      from { top:0%; opacity:1; }
+      to   { top:100%; opacity:0; }
+    }
+    .rethink-highlight > * { position:relative; z-index:1; }
+
+    .rethink-body {
+      max-width:800px; margin:0 auto; padding:clamp(40px,5vw,80px) var(--mx);
+    }
+    .rethink-body p { color:rgba(238,241,255,.7); margin-bottom:1.5em; }
+    .rethink-body a { color:var(--cyan); font-weight:500; position:relative; }
+    .rethink-body a::after {
+      content:''; position:absolute; bottom:-1px; left:0; width:100%; height:1px;
+      background:var(--cyan); transform:scaleX(0); transform-origin:right;
+      transition:transform .6s var(--ease-expo);
+    }
+    .rethink-body a:hover::after { transform:scaleX(1); transform-origin:left; }
+
+    /* ─── HORIZONTAL SCROLL ─────────────────────── */
+    #horizontal-scroll { position:relative; z-index:1; overflow:hidden; }
+    .horizontal-scroll-wrapper { display:flex; width:fit-content; }
+    .horizontal {
+      display:flex; gap:clamp(16px,2vw,32px);
+      padding:clamp(60px,10vh,160px) var(--mx);
+    }
+    .horizontal > div { flex-shrink:0; }
+    .card {
+      width:clamp(280px,28vw,480px); height:clamp(360px,40vh,560px);
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      backdrop-filter:blur(10px);
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:clamp(24px,3vw,48px); position:relative; overflow:hidden;
+      transition:border-color .6s var(--ease-expo);
+    }
+    .card:hover { border-color:rgba(56,212,255,.4); }
+    .card .count {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(48px,5vw,96px); color:var(--cyan);
+      line-height:1; position:absolute;
+      top:clamp(16px,2vw,32px); right:clamp(16px,2vw,32px);
+      opacity:.25;
+    }
+    .card h2 {
+      font-family:var(--font-anton); font-size:clamp(28px,3vw,56px);
+      text-transform:uppercase; line-height:.95; letter-spacing:-.01em;
+    }
+
+    /* Moving grid bg — now feels like a data stream */
+    .moving-grid {
+      position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+      z-index:1; pointer-events:none;
+      background-size:40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(56,212,255,.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,212,255,.07) 1px, transparent 1px);
+      mask-image:radial-gradient(circle at center,black 20%,transparent 60%);
+      -webkit-mask-image:radial-gradient(circle at center,black 20%,transparent 60%);
+      transform:perspective(500px) rotateX(60deg) translateY(-100px);
+      animation:gridMove 2.5s linear infinite;
+    }
+    @keyframes gridMove {
+      from { background-position:0 0; }
+      to   { background-position:0 40px; }
+    }
+
+    .horiz-header {
+      position:relative; z-index:2;
+      padding:clamp(48px,6vw,100px) var(--mx) 0;
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    @media(max-width:768px){ .horiz-header { flex-direction:column; align-items:flex-start; gap:16px; } }
+
+    /* ─── SOLUTION / STICKY ZOOM ────────────────── */
+    .solution-section { position:relative; z-index:1; height:300vh; }
+    .solution-inner {
+      position:sticky; top:0; height:100vh;
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+    .solution-bg {
+      position:absolute; inset:-5%; z-index:0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(56,212,255,0.04) 0%, transparent 70%);
+      will-change: transform;
+    }
+    /* Animated particle dots layer */
+    .solution-dots {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      background-image:
+        radial-gradient(circle 1px at 20% 30%, rgba(56,212,255,0.5) 0%, transparent 100%),
+        radial-gradient(circle 1px at 75% 20%, rgba(56,212,255,0.4) 0%, transparent 100%),
+        radial-gradient(circle 1px at 60% 70%, rgba(56,212,255,0.3) 0%, transparent 100%),
+        radial-gradient(circle 1px at 35% 80%, rgba(56,212,255,0.4) 0%, transparent 100%),
+        radial-gradient(circle 1px at 88% 55%, rgba(56,212,255,0.35) 0%, transparent 100%),
+        radial-gradient(circle 1px at 12% 60%, rgba(56,212,255,0.3) 0%, transparent 100%),
+        radial-gradient(circle 2px at 50% 50%, rgba(56,212,255,0.6) 0%, transparent 100%);
+      animation: particlePulse 3s ease-in-out infinite alternate;
+    }
+    @keyframes particlePulse {
+      from { opacity:0.4; }
+      to   { opacity:1; }
+    }
+    .solution-overlay {
+      position:absolute; inset:0; z-index:1;
+      background:
+        radial-gradient(ellipse 55% 55% at 50% 50%, rgba(8,9,15,0) 0%, rgba(8,9,15,0.92) 70%);
+    }
+    .solution-text { position:relative; z-index:2; text-align:center; }
+    .solution-line { display:block; margin-bottom:.1em; }
+
+    /* ─── FEATURES (LIGHT) ──────────────────────── */
+    .features-section {
+      position:relative; z-index:1;
+      background:var(--white); color:var(--black);
+      padding:clamp(80px,12vw,200px) 0;
+      overflow:hidden;
+    }
+    .features-section::before {
+      content:'';
+      position:absolute; top:0; right:0; width:45%; height:55%;
+      background:linear-gradient(135deg, rgba(56,212,255,0.06) 0%, transparent 60%);
+      pointer-events:none;
+    }
+    .features-intro { padding:0 var(--mx); max-width:1000px; margin-bottom:clamp(60px,8vw,160px); }
+    .features-intro a { color:var(--black); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+    .features-grid-wrap {
+      padding:0 var(--mx); display:grid; grid-template-columns:1fr 2fr;
+      gap:clamp(24px,4vw,80px);
+    }
+    @media(max-width:768px){ .features-grid-wrap { grid-template-columns:1fr; } }
+    .features-label { position:sticky; top:30vh; align-self:start; }
+    @media(max-width:768px){ .features-label { position:relative; top:0; } }
+    .features-label .grey { color:#999; }
+    .features-cards {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,1vw,16px);
+      position:relative;
+    }
+    @media(max-width:768px){ .features-cards { grid-template-columns:repeat(2,1fr); } }
+
+    .feature-card {
+      aspect-ratio:1;
+      background:rgba(8,9,15,.03);
+      border:1px solid rgba(8,9,15,.08);
+      padding:clamp(16px,1.8vw,28px);
+      display:flex; flex-direction:column; justify-content:space-between;
+      cursor:default; position:relative; overflow:hidden;
+      transition:border-color .5s var(--ease-expo), background .5s var(--ease-expo);
+      will-change: transform, opacity, clip-path;
+    }
+    .feature-card:hover {
+      border-color:rgba(56,212,255,.45);
+      background:rgba(56,212,255,.04);
+    }
+    .feature-card::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; bottom:0;
+      background:linear-gradient(105deg, transparent 30%, rgba(56,212,255,.16) 50%, transparent 70%);
+      transform:translateX(-120%); pointer-events:none; z-index:2;
+    }
+    .feature-card.fc-shimmer::before { animation: fcShimmer .9s cubic-bezier(0.4,0,0.2,1) forwards; }
+    @keyframes fcShimmer {
+      from { transform:translateX(-120%); }
+      to   { transform:translateX(120%); }
+    }
+    .feature-card::after {
+      content:''; position:absolute; top:0; left:0;
+      height:2px; width:0%;
+      background:linear-gradient(90deg, var(--cyan), rgba(56,212,255,0));
+      transition:width 0s; pointer-events:none; z-index:3;
+    }
+    .feature-card.fc-line::after { animation: fcLine .7s var(--ease-expo) forwards; }
+    @keyframes fcLine {
+      from { width:0%; }
+      to   { width:100%; }
+    }
+    .feature-card-number {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(32px,3.5vw,64px); color:var(--black); line-height:1;
+      opacity:.13;
+    }
+    .feature-card-text {
+      font-size:clamp(11px,1vw,16px); line-height:1.3;
+      font-weight:400; text-transform:uppercase;
+    }
+    .feature-card:hover .feature-card-number { opacity:.22; }
+
+    .features-scanline {
+      position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity:0; pointer-events:none; z-index:10;
+      grid-column: 1 / -1; filter:blur(1px);
+      box-shadow: 0 0 12px 2px rgba(56,212,255,0.4);
+    }
+
+    /* ─── IN USE ────────────────────────────────── */
+    #inuse-outer {
+      position:relative; z-index:1; height:100vh; overflow:hidden;
+      background:var(--black);
+    }
+    .iu-logo {
+      position:absolute; z-index:20;
+      top:clamp(16px,4vh,48px); left:var(--mx);
+      font-family:var(--font-anton);
+      font-size:clamp(1.8rem,5.5vw,7.5rem);
+      text-transform:uppercase; line-height:.88;
+      color:#fff; pointer-events:none; mix-blend-mode:difference;
+    }
+    .iu-wrapper { display:flex; flex-wrap:nowrap; height:100vh; width:fit-content; }
+    .iu-panel {
+      position:relative; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      width:100vw; height:100vh; overflow:hidden;
+    }
+    .iu-intro { background:var(--black); }
+    .iu-intro-center {
+      display:flex; flex-direction:column; align-items:center;
+      gap:clamp(12px,1.5vw,24px); z-index:2; pointer-events:none;
+    }
+    .iu-intro-title {
+      font-family:var(--font-anton); font-size:clamp(52px,9vw,148px);
+      text-transform:uppercase; line-height:.9; letter-spacing:-.02em; text-align:center;
+    }
+    .iu-intro-title .c { color:var(--cyan); }
+    .iu-line {
+      width:2px; height:clamp(1.5rem,3vw,4rem);
+      background:linear-gradient(to bottom, var(--cyan), rgba(56,212,255,0));
+    }
+    .iu-intro-hint {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(9px,.72vw,11px); text-transform:uppercase;
+      letter-spacing:.15em; color:rgba(238,241,255,.35);
+      display:flex; align-items:center; gap:8px;
+    }
+    .iu-intro-hint::after {
+      content:'→'; color:var(--cyan); font-size:1.1em;
+      animation: iuHintPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes iuHintPulse {
+      0%,100%{ transform:translateX(0); opacity:1; }
+      50%    { transform:translateX(7px); opacity:.4; }
+    }
+    .iu-site::before {
+      content:''; position:absolute; top:0; left:0; bottom:0; width:3px;
+      background:var(--iu-accent); z-index:30;
+    }
+    .iu-block { position:absolute; top:0; right:0; bottom:0; width:52%; z-index:0; transform:translateX(-100%); }
+    .iu-huge {
+      font-family:var(--font-anton); font-size:clamp(6rem,18vw,24rem);
+      text-transform:uppercase; line-height:.95; letter-spacing:-.03em; text-align:center;
+      position:absolute; left:0; right:0; transform:translateY(100%);
+      opacity:.12; pointer-events:none; z-index:1;
+    }
+    .iu-shape {
+      position:absolute; left:26%; top:50%;
+      transform:translate(-50%, calc(-50% - 100vh)); z-index:10; pointer-events:none;
+    }
+    .iu-shape-inner {
+      width:clamp(120px,15vw,240px); height:clamp(120px,15vw,240px);
+      border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-anton); font-size:clamp(28px,4vw,64px);
+      text-transform:uppercase; color:#fff; position:relative;
+    }
+    .iu-shape-inner::after {
+      content:''; position:absolute; inset:0; border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), transparent 65%);
+    }
+    .iu-caption {
+      position:absolute; bottom:clamp(24px,4vw,52px); left:clamp(24px,4vw,52px);
+      width:clamp(160px,20vw,300px); font-size:clamp(12px,1.05vw,16px); line-height:1.6;
+      color:rgba(238,241,255,.55); font-weight:300; transform:translate(100%,100%); z-index:20;
+    }
+    .iu-source {
+      position:absolute; top:clamp(24px,4vw,52px); right:clamp(24px,4vw,52px);
+      font-family:var(--font-anton); font-size:clamp(20px,2.8vw,48px);
+      text-transform:uppercase; letter-spacing:-.01em; text-align:right; line-height:.95;
+      transform:translateY(-200%); z-index:20;
+    }
+    .iu-source span {
+      display:block; font-family:var(--font-pan); font-size:clamp(9px,.7vw,11px); font-weight:600;
+      color:rgba(238,241,255,.4); letter-spacing:.14em; margin-bottom:4px; text-transform:uppercase;
+    }
+    .iu-quote {
+      position:absolute; bottom:clamp(24px,4vw,52px); right:clamp(24px,4vw,52px);
+      font-family:var(--font-pan); font-weight:600; font-size:clamp(13px,1.5vw,22px);
+      text-transform:uppercase; letter-spacing:-.01em; text-align:right; line-height:1.2;
+      width:clamp(100px,18vw,240px); transform:translateY(200%); z-index:20;
+    }
+    .iu-index {
+      position:absolute; top:clamp(24px,4vw,52px); left:clamp(24px,4vw,52px);
+      font-family:var(--font-pan); font-weight:600; font-size:clamp(8px,.62vw,10px);
+      letter-spacing:.15em; text-transform:uppercase; color:rgba(56,212,255,.4); z-index:20;
+    }
+    .iu-site { cursor:pointer; }
+    #iu-exit-overlay {
+      position:absolute; inset:0; z-index:40;
+      background:linear-gradient(to bottom, transparent 0%, var(--black) 100%);
+      opacity:0; pointer-events:none;
+    }
+
+    /* ─── STATS ─────────────────────────────────── */
+    .stats-section { position:relative; z-index:2; padding:clamp(100px,15vw,280px) 0; overflow:hidden; }
+    .stats-section::before {
+      content:''; position:absolute; inset:0; z-index:0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(56,212,255,0.04) 0%, transparent 70%);
+      mask-image:linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%);
+      -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%);
+    }
+    /* Data-stream lines behind stats */
+    .stats-section::after {
+      content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+      background-image:
+        linear-gradient(to right, rgba(56,212,255,.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56,212,255,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image:linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
+      -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
+    }
+    .stats-grid, .stats-section > div { position:relative; z-index:1; }
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:var(--gap);
+      padding:0 var(--mx); text-align:center;
+    }
+    @media(max-width:768px){ .stats-grid { grid-template-columns:repeat(2,1fr); gap:48px; } }
+    .stat-number { font-family:var(--font-anton); font-size:clamp(48px,7vw,120px); line-height:1; color:var(--cyan); }
+    .stat-label { font-size:clamp(10px,.85vw,14px); text-transform:uppercase; letter-spacing:.08em; margin-top:8px; color:rgba(238,241,255,.5); }
+
+    /* ─── ACTION SECTION ────────────────────────── */
+    .code-section { position:relative; z-index:1; padding:clamp(60px,8vw,160px) 0; }
+    .code-wrap { max-width:720px; margin:0 auto; padding:0 var(--mx); }
+    .code-label { margin-bottom:clamp(24px,3vw,48px); }
+    .code-block {
+      background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);
+      border-radius:12px; padding:clamp(20px,2.5vw,40px);
+      font-family:var(--font-body); font-size:clamp(13px,1.05vw,16px);
+      line-height:1.9; overflow-x:auto; position:relative;
+    }
+    .code-block::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,transparent,var(--cyan),transparent); opacity:.3;
+    }
+    .action-step {
+      display:flex; gap:16px; align-items:flex-start;
+      margin-bottom:clamp(16px,1.8vw,28px);
+      padding-bottom:clamp(16px,1.8vw,28px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .action-step:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+    .action-num {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.85vw,13px); color:var(--cyan);
+      letter-spacing:.1em; min-width:28px; padding-top:2px;
+    }
+    .action-text strong {
+      font-weight:600; color:var(--white); display:block; margin-bottom:4px;
+      font-size:clamp(13px,1.1vw,17px); text-transform:uppercase; letter-spacing:.04em;
+      font-family: var(--font-pan);
+    }
+    .action-text span { color:rgba(238,241,255,.55); font-size:clamp(12px,.95vw,15px); }
+
+    .code-tabs { display:flex; gap:4px; margin-bottom:16px; }
+    .code-tab {
+      font-family:var(--font-pan); font-size:clamp(9px,.7vw,11px); font-weight:600;
+      text-transform:uppercase; letter-spacing:.1em;
+      padding:6px 14px; border:1px solid rgba(255,255,255,.08);
+      border-radius:6px; cursor:pointer; transition:all .3s;
+      background:transparent; color:rgba(238,241,255,.4);
+    }
+    .code-tab.active { background:var(--cyan); color:var(--black); border-color:var(--cyan); }
+    .code-panel { display:none; }
+    .code-panel.active { display:block; }
+
+    /* ─── FOOTER ────────────────────────────────── */
+    .footer {
+      position:relative; z-index:1;
+      padding:clamp(60px,8vw,120px) var(--mx) clamp(24px,3vw,48px);
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-top {
+      display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:var(--gap);
+      margin-bottom:clamp(60px,8vw,140px);
+    }
+    @media(max-width:768px){ .footer-top { grid-template-columns:1fr 1fr; gap:40px; } }
+    .footer-brand {
+      font-family:var(--font-anton); font-size:clamp(32px,4vw,72px);
+      text-transform:uppercase; line-height:.95;
+    }
+    .footer-brand span { color:var(--cyan); }
+    .footer-col h4 {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.75vw,12px); text-transform:uppercase; letter-spacing:.1em;
+      margin-bottom:clamp(12px,1.5vw,24px); color:var(--cyan);
+    }
+    .footer-col a {
+      display:block; font-size:clamp(12px,.9vw,14px);
+      color:rgba(238,241,255,.5); margin-bottom:8px; transition:color .3s;
+    }
+    .footer-col a:hover { color:var(--white); }
+    .footer-bottom {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-top:clamp(16px,2vw,32px); border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-bottom p { font-size:clamp(10px,.7vw,12px); color:rgba(238,241,255,.3); text-transform:uppercase; letter-spacing:.05em; }
+
+    /* ─── DIVIDER ────────────────────────────────── */
+    .divider {
+      height:1px; background:linear-gradient(to right, transparent, rgba(255,255,255,.08), transparent);
+      margin:0 var(--mx);
+    }
+
+    /* ─── VIEWPORT TAG ──────────────────────────── */
+    .viewport-tag {
+      position:fixed; bottom:clamp(16px,2vw,32px); left:var(--mx);
+      z-index:50; pointer-events:none;
+      font-family:var(--font-pan); font-size:clamp(8px,.65vw,10px);
+      font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+      color:rgba(56,212,255,.5); transition:opacity .6s;
+    }
+
+    /* ─── MARQUEE ───────────────────────────────── */
+    .marquee-strip {
+      position:relative; z-index:1; overflow:hidden;
+      border-top:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      padding:16px 0;
+    }
+    .marquee-inner {
+      display:flex; gap:clamp(32px,4vw,64px); width:max-content;
+      animation:marquee 22s linear infinite;
+    }
+    .marquee-inner span {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.1em;
+      white-space:nowrap; color:rgba(238,241,255,.35);
+    }
+    .marquee-inner span.hi { color:var(--cyan); }
+    @keyframes marquee {
+      from { transform:translateX(0); }
+      to   { transform:translateX(-50%); }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Background glow -->
+<div class="bg-glow"></div>
+<!-- Neural grid overlay -->
+<div class="neural-grid" aria-hidden="true"></div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Custom scrollbar -->
+<div class="scrollbar" id="scrollbar">
+  <div class="scrollbar-thumb" id="scrollbarThumb"></div>
+</div>
+
+<!-- Viewport section tag -->
+<div class="viewport-tag" id="viewportTag">§ 01 — Intelligence</div>
+
+<!-- ──────────────────────────────────────────────────
+     NAV
+────────────────────────────────────────────────── -->
+<nav class="nav">
+  <a href="#" class="nav-logo">Axon</a>
+  <div class="nav-links">
+    <a href="#why">Why AI</a>
+    <a href="#features">Pillars</a>
+    <a href="#usage">By the Numbers</a>
+    <a href="https://openai.com" target="_blank">OpenAI</a>
+    <a href="https://deepmind.google" target="_blank">DeepMind</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     § 01 — HERO
+══════════════════════════════════════════════ -->
+<section class="hero" id="hero" data-section="§ 01 — Intelligence">
+  <div class="hero-bg-img" aria-hidden="true"></div>
+  <div class="hero-bg-tint" aria-hidden="true"></div>
+
+  <div class="hero-title-wrap">
+    <div class="hero-wordmark">
+      <span>S</span><span>Y</span><span>N</span><span>A</span><span>P</span><span>S</span><span>E</span>
+    </div>
+
+    <div class="hero-subtitle-wrap">
+      <div class="reveal" data-animate>
+        <p class="h3">AI in Daily Life</p>
+      </div>
+      <div class="reveal" data-animate style="--d:.15s">
+        <p class="p-xs" style="margin-top:8px;">Intelligence woven into every waking moment — starting now.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="scroll-hint">
+      <div class="scroll-wheel"></div>
+      <div class="reveal" data-animate><p>scroll</p></div>
+      <div class="reveal" data-animate><p>to explore</p></div>
+    </div>
+
+    <div class="hero-description" style="text-align:center;">
+      <div class="reveal" data-animate>
+        <p class="p-s">From your alarm clock to your doctor,</p>
+      </div>
+      <div class="reveal" data-animate>
+        <p class="p-s">AI is quietly running <a href="https://openai.com" target="_blank" class="contrast semi-bold">the modern world</a></p>
+      </div>
+    </div>
+
+    <div class="hero-ctas">
+      <a href="https://hai.stanford.edu/ai-index" target="_blank" class="btn">
+        <span class="btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17l9.2-9.2M17 17V7H7"/>
+          </svg>
+        </span>
+        <span class="btn-label">AI Index Report</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee strip -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="hi">Axon</span><span>Smart Assistants</span><span>AI Healthcare</span><span>Neural Networks</span>
+    <span class="hi">Generative AI</span><span>Personalized Learning</span><span>Autonomous Vehicles</span><span>GPT-4o · Gemini · Claude</span>
+    <span class="hi">Axon</span><span>Smart Assistants</span><span>AI Healthcare</span><span>Neural Networks</span>
+    <span class="hi">Generative AI</span><span>Personalized Learning</span><span>Autonomous Vehicles</span><span>GPT-4o · Gemini · Claude</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     § 02 — WHY AI NOW
+══════════════════════════════════════════════ -->
+<section class="why-section" id="why" data-section="§ 02 — Why AI Now">
+  <div class="why-grid">
+    <div class="why-title" data-animate>
+      <div class="section-tag">02 — Why Now</div>
+      <h2 class="h2">
+        <div class="reveal" data-animate><span>Why AI</span></div>
+        <div class="reveal" data-animate><span>matters now?</span></div>
+      </h2>
+      <div class="why-img-reveal" role="img" aria-label="AI intelligence visualization"></div>
+    </div>
+    <div class="why-features">
+      <div class="why-feature fade-up" data-animate>
+        <p class="p">We've heard every objection. AI will steal jobs. AI can't be trusted. AI is only for big tech. Those fears have slowed adoption — but not the technology. It advanced anyway. And the gap between those who engage and those who don't is widening by the quarter.</p>
+      </div>
+      <div class="why-feature fade-up d1" data-animate>
+        <h3 class="h4">Build a more capable everyday life</h3>
+        <p class="p">AI isn't replacing human experience — it's amplifying it. Smarter mornings, faster decisions, better health insights, and creative tools that remove friction. When you integrate AI thoughtfully, life doesn't feel automated. It feels effortless.</p>
+      </div>
+      <div class="why-feature fade-up d2" data-animate>
+        <h3 class="h4">Personalize everything at scale</h3>
+        <p class="p">No two days are the same. AI learns the rhythm of your life — your schedule, your preferences, your health patterns — and silently optimizes around them. Personalization that used to require a dedicated assistant is now available to everyone.</p>
+      </div>
+      <div class="why-feature fade-up d3" data-animate>
+        <h3 class="h4">Close the gap between intention and outcome</h3>
+        <p class="p">Most goals fail not from lack of ambition but from friction. AI removes the administrative weight — drafting, scheduling, researching, navigating — so you can spend energy on what only humans can do: create, connect, and decide.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════
+     § 03 — PHILOSOPHY
+══════════════════════════════════════════════ -->
+<section class="rethink-section" id="rethink" data-section="§ 03 — Philosophy">
+  <div class="rethink-highlight">
+    <div style="display:flex;justify-content:center;margin-bottom:clamp(24px,3vw,48px);">
+      <div class="section-tag">03 — Philosophy</div>
+    </div>
+    <h2 class="h2">
+      <div class="reveal" data-animate><span>Rethinking</span></div>
+      <div class="reveal" data-animate><span class="contrast">how we live</span></div>
+    </h2>
+  </div>
+  <div class="rethink-body fade-up" data-animate>
+    <p class="p">We owe a debt to the pioneers — <a href="https://www.ibm.com/watson" target="_blank">IBM Watson</a>, <a href="https://siri.apple.com" target="_blank">Siri</a>, and the academic researchers who laid the groundwork. But early consumer AI shared a fundamental flaw: it was reactive, siloed, and brittle. It answered when asked. It forgot everything. It lived in a single app.</p>
+    <p class="p">The next era is different. AI is ambient — woven into environment, not bolted onto it. It learns, it anticipates, it collaborates across every surface of your life. The question is no longer "can I use AI?" but "how well am I integrating it?" That's the shift Axon is built around.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 04 — HORIZONTAL SHOWCASE
+══════════════════════════════════════════════ -->
+<section id="horizontal-scroll" data-section="§ 04 — AI Frontiers">
+  <div class="moving-grid"></div>
+  <div class="horiz-header">
+    <div class="section-tag">04 — AI Frontiers</div>
+    <p class="p-xs grey">Scroll to explore</p>
+  </div>
+  <div class="horizontal-scroll-wrapper">
+    <div class="horizontal">
+      <div><div class="card"><div class="count">01</div><h2>Smart Home.</h2></div></div>
+      <div><div class="card"><div class="count">02</div><h2>AI Assistants.</h2></div></div>
+      <div><div class="card"><div class="count">03</div><h2>Health AI.</h2></div></div>
+      <div><div class="card"><div class="count">04</div><h2>Learn Smarter.</h2></div></div>
+      <div><div class="card"><div class="count">05</div><h2>Auto-Drive.</h2></div></div>
+      <div><div class="card"><div class="count">06</div><h2>Create Faster.</h2></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 05 — AI IN ACTION
+══════════════════════════════════════════════ -->
+<section class="solution-section" id="solution" data-section="§ 05 — AI in Action">
+  <div class="solution-inner">
+    <div class="solution-bg" id="solutionBg" aria-hidden="true"></div>
+    <div class="solution-dots" aria-hidden="true"></div>
+    <div class="solution-overlay" aria-hidden="true"></div>
+    <div class="solution-text" id="solutionText">
+      <div style="display:flex;justify-content:center;margin-bottom:clamp(16px,2vw,32px);">
+        <div class="section-tag" style="opacity:.6;">05 — AI in Action</div>
+      </div>
+      <span class="h1 solution-line">so we built</span>
+      <span class="h1 solution-line contrast">intelligence</span>
+      <span class="h2 solution-line" style="margin-top:.2em;opacity:.5;">for every moment</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 06 — PILLARS (Light theme)
+══════════════════════════════════════════════ -->
+<section class="features-section" id="features" data-section="§ 06 — Pillars">
+  <div class="features-intro">
+    <div class="section-tag dark">06 — Pillars</div>
+    <p class="p-l fade-up" data-animate>Axon maps the <a href="https://hai.stanford.edu" target="_blank">nine core pillars</a> of AI in daily life — from health and mobility to creativity and communication — building a framework for living intelligently in an AI-native world.</p>
+  </div>
+  <div class="features-grid-wrap">
+    <aside class="features-label">
+      <p class="h3">
+        <span class="reveal" data-animate><span>Axon brings</span></span><br/>
+        <span class="reveal grey" data-animate><span>the edge</span></span>
+      </p>
+    </aside>
+    <div class="features-cards" id="featuresGrid">
+      <div class="features-scanline" id="featuresScanline"></div>
+
+      <div class="feature-card" data-fc-num="01"><p class="feature-card-number">01</p><p class="feature-card-text">AI-Powered Health Monitoring</p></div>
+      <div class="feature-card" data-fc-num="02"><p class="feature-card-number">02</p><p class="feature-card-text">Ambient Smart Home Systems</p></div>
+      <div class="feature-card" data-fc-num="03"><p class="feature-card-number">03</p><p class="feature-card-text">Personalized Learning Engines</p></div>
+      <div class="feature-card" data-fc-num="04"><p class="feature-card-number">04</p><p class="feature-card-text">Generative Creative Tools</p></div>
+      <div class="feature-card" data-fc-num="05"><p class="feature-card-number">05</p><p class="feature-card-text">Autonomous Mobility &amp; Navigation</p></div>
+      <div class="feature-card" data-fc-num="06"><p class="feature-card-number">06</p><p class="feature-card-text">Hyper-Personalized Commerce</p></div>
+      <div class="feature-card" data-fc-num="07"><p class="feature-card-number">07</p><p class="feature-card-text">AI-Augmented Productivity</p></div>
+      <div class="feature-card" data-fc-num="08"><p class="feature-card-number">08</p><p class="feature-card-text">Natural Language Everywhere</p></div>
+      <div class="feature-card" data-fc-num="09"><p class="feature-card-number">09</p><p class="feature-card-text">Ethical &amp; Transparent AI</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 07 — AXON IN REAL LIFE
+══════════════════════════════════════════════ -->
+<section id="inuse-outer" data-section="§ 07 — AI Real Life">
+
+  <div class="iu-logo">Axon<br/><span style="color:var(--cyan)">Real Life</span></div>
+
+  <div class="iu-wrapper">
+
+    <!-- ── INTRO PANEL ── -->
+    <div class="iu-panel iu-intro">
+      <div class="iu-intro-center">
+        <div class="section-tag">07 — Real Life</div>
+        <p class="iu-intro-title">AI<br/><span class="c">Real Life</span></p>
+        <div class="iu-line"></div>
+        <p class="iu-intro-hint">scroll right</p>
+      </div>
+    </div>
+
+    <!-- ── 01: Smart Health ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#00cfff;"
+         data-url="https://www.apple.com/health/">
+      <div class="iu-block" style="background:#00cfff;"></div>
+      <div class="iu-huge"  style="color:#00cfff;">HEAL</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#00cfff,#005fa3);">
+          ♡
+        </div>
+      </div>
+      <div class="iu-index">07.01 — AI Health</div>
+      <div class="iu-source">
+        <span>Apple Health &amp; Wearables</span>Health AI
+      </div>
+      <div class="iu-caption">AI monitors your heart rate, sleep quality, stress levels, and activity 24/7 — surfacing insights that used to require a clinical visit, delivered to your wrist.</div>
+      <div class="iu-quote">Your Body<br/>Decoded</div>
+    </div>
+
+    <!-- ── 02: AI Assistants ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#a259ff;"
+         data-url="https://openai.com/chatgpt">
+      <div class="iu-block" style="background:#a259ff;"></div>
+      <div class="iu-huge"  style="color:#a259ff;">CHAT</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#a259ff,#4a1fa8);">
+          AI
+        </div>
+      </div>
+      <div class="iu-index">07.02 — AI Assistants</div>
+      <div class="iu-source">
+        <span>OpenAI · Google · Anthropic</span>Assistants
+      </div>
+      <div class="iu-caption">Conversational AI has become the interface layer of the internet. Drafting, researching, coding, planning — your AI assistant is available every moment, for free.</div>
+      <div class="iu-quote">Always<br/>On Call</div>
+    </div>
+
+    <!-- ── 03: Smart Homes ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#ff9f1c;"
+         data-url="https://home.google.com/">
+      <div class="iu-block" style="background:#ff9f1c;"></div>
+      <div class="iu-huge"  style="color:#ff9f1c;">HOME</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#ff9f1c,#b35a00);">
+          ⌂
+        </div>
+      </div>
+      <div class="iu-index">07.03 — Smart Home</div>
+      <div class="iu-source">
+        <span>Google Nest · Amazon</span>Home AI
+      </div>
+      <div class="iu-caption">Your home learns your schedule, preferences, and energy habits. Lights adjust to your mood. The thermostat predicts your arrival. Your home thinks ahead so you don't have to.</div>
+      <div class="iu-quote">Living<br/>Intelligent</div>
+    </div>
+
+    <!-- ── 04: AI Learning ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#22e577;"
+         data-url="https://www.khanacademy.org/khan-labs">
+      <div class="iu-block" style="background:#22e577;"></div>
+      <div class="iu-huge"  style="color:#22e577;">LEARN</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#22e577,#0a7a3c);">
+          ✦
+        </div>
+      </div>
+      <div class="iu-index">07.04 — AI Learning</div>
+      <div class="iu-source">
+        <span>Khan Academy · Duolingo</span>EdTech AI
+      </div>
+      <div class="iu-caption">Khan Academy's Khanmigo and Duolingo's AI tutor deliver one-on-one Socratic mentoring to hundreds of millions. Every student now has a private AI teacher.</div>
+      <div class="iu-quote">Learn<br/>Your Way</div>
+    </div>
+
+    <!-- ── 05: Autonomous Mobility ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#ff3f6e;"
+         data-url="https://waymo.com">
+      <div class="iu-block" style="background:#ff3f6e;"></div>
+      <div class="iu-huge"  style="color:#ff3f6e;">MOVE</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#ff3f6e,#8c001a);">
+          ◎
+        </div>
+      </div>
+      <div class="iu-index">07.05 — Autonomous Mobility</div>
+      <div class="iu-source">
+        <span>Waymo · Tesla</span>Auto Drive
+      </div>
+      <div class="iu-caption">Waymo's robotaxis complete millions of autonomous miles in real cities. Tesla's Autopilot processes 160 billion miles of data. The self-driving era isn't coming — it's here.</div>
+      <div class="iu-quote">Roads<br/>Reimagined</div>
+    </div>
+
+  </div><!-- /.iu-wrapper -->
+
+  <div id="iu-exit-overlay"></div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 08 — BY THE NUMBERS
+══════════════════════════════════════════════ -->
+<section class="stats-section" id="usage" data-section="§ 08 — By the Numbers">
+  <div style="padding:0 var(--mx); margin-bottom:clamp(40px,5vw,80px);">
+    <div class="section-tag">08 — By the numbers</div>
+  </div>
+  <div class="stats-grid">
+    <div class="fade-up d1" id="stat-0">
+      <p class="stat-number" data-count="400">0</p>
+      <p class="stat-label">Million ChatGPT Users</p>
+    </div>
+    <div class="fade-up d2" id="stat-1">
+      <p class="stat-number" data-count="77">0</p>
+      <p class="stat-label">% Using AI Daily</p>
+    </div>
+    <div class="fade-up d3" id="stat-2">
+      <p class="stat-number">$4T</p>
+      <p class="stat-label">Economic Value by 2030</p>
+    </div>
+    <div class="fade-up d4" id="stat-3">
+      <p class="stat-number">10×</p>
+      <p class="stat-label">Productivity Multiplier</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════
+     § 09 — YOUR AI PLAYBOOK
+══════════════════════════════════════════════ -->
+<section class="code-section" id="quickstart" data-section="§ 09 — Your AI Playbook">
+  <div class="code-wrap">
+    <div class="section-tag">09 — Your AI Playbook</div>
+    <h3 class="h3 code-label">
+      <span class="reveal" data-animate><span>Start using AI today</span></span>
+    </h3>
+
+    <div class="code-tabs">
+      <button class="code-tab active" data-tab="morning">Morning</button>
+      <button class="code-tab" data-tab="work">Work</button>
+      <button class="code-tab" data-tab="life">Life</button>
+    </div>
+
+    <!-- Morning Routine -->
+    <div class="code-panel active fade-up" data-tab-panel="morning" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>AI Sleep &amp; Wake</strong><span>Use a smart alarm that analyzes your sleep cycles and wakes you at the optimal moment. Apps like Rise or WHOOP use AI to track your circadian rhythm — no alarm shock.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>Morning Briefing</strong><span>Ask your AI assistant for a personalized morning brief — calendar summary, top news filtered to your interests, traffic, weather, and any emails that need responses today.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>AI Nutrition Coach</strong><span>Log your meals to an AI nutrition app like Noom or Zoe that learns your metabolic response. Over weeks it builds a dietary model as precise as a personal dietitian.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Smart Commute Planning</strong><span>Let Google Maps AI optimize your commute in real time — not just current traffic but predicted incidents based on historical data, events, and weather ahead.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Work Habits -->
+    <div class="code-panel fade-up" data-tab-panel="work" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>AI Meeting Copilot</strong><span>Tools like Otter.ai or Fireflies attend every meeting, transcribe in real time, generate action items, and send summaries — eliminating the cognitive overhead of note-taking entirely.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>First Draft Everything</strong><span>Never start with a blank page. Use Claude, ChatGPT, or Gemini to generate first drafts of emails, reports, proposals, and presentations. Your job becomes editing, not authoring.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>AI Code Pair Programming</strong><span>GitHub Copilot or Cursor completes code faster than you can think it. Even non-developers can automate spreadsheets, build scripts, and create tools — just describe what you need.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Deep Research on Demand</strong><span>Tools like Perplexity Pro or Claude Research synthesize hundreds of sources in minutes. What used to take a researcher two days now takes two minutes with the same depth.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Life Integration -->
+    <div class="code-panel fade-up" data-tab-panel="life" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Proactive Health Screening</strong><span>Pair a continuous glucose monitor with an AI health app. Understand exactly how food, sleep, and stress affect your body — years before symptoms emerge. Prevention at scale.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>AI Creative Studio</strong><span>Use Midjourney, Suno, or Adobe Firefly to extend your creative practice. Generate concepts, soundtrack ideas, and visual drafts in minutes — then refine with your human taste.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Intelligent Shopping</strong><span>AI-powered price trackers, size recommendation engines, and personal stylists have collapsed the gap between what you want and what you find. Every purchase can be perfectly matched.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Lifelong AI Learning Partner</strong><span>Apps like Duolingo, Brilliant, and Coursera now adapt every lesson to your pace, gaps, and goals in real time. Mastery that once took years now unfolds in focused months.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 10 — FOOTER
+══════════════════════════════════════════════ -->
+<footer class="footer" id="footer" data-section="§ 10 — Footer">
+  <div class="footer-top">
+    <div>
+      <p class="footer-brand">Ax<span>on</span></p>
+      <p class="p-s" style="color:rgba(238,241,255,.4);margin-top:16px;max-width:260px;">AI in daily life as it should be. Human-centered, ambient, and always learning alongside you.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Research</h4>
+      <a href="https://hai.stanford.edu" target="_blank">Stanford HAI</a>
+      <a href="https://deepmind.google" target="_blank">Google DeepMind</a>
+      <a href="https://openai.com/research" target="_blank">OpenAI Research</a>
+    </div>
+    <div class="footer-col">
+      <h4>Frontiers</h4>
+      <a href="#">Health AI</a>
+      <a href="#">Smart Homes</a>
+      <a href="#">Autonomous Drive</a>
+      <a href="#">Generative AI</a>
+    </div>
+    <div class="footer-col">
+      <h4>Community</h4>
+      <a href="https://twitter.com" target="_blank">Twitter / X</a>
+      <a href="https://www.anthropic.com" target="_blank">Anthropic</a>
+      <a href="#">Newsletter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 axon.ai. All rights reserved.</p>
+    <p>Intelligence for every moment.</p>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════ -->
+<script>
+  // ─── LENIS + GSAP ────────────────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({
+    lerp: 0.08,
+    smoothWheel: true,
+    wheelMultiplier: 1,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // ─── PROGRESS BAR + SCROLLBAR ───────────────────────────────
+  const progressBar = document.getElementById('progressBar');
+  const scrollbar   = document.getElementById('scrollbar');
+  const scrollThumb = document.getElementById('scrollbarThumb');
+  let sbTimeout;
+
+  lenis.on('scroll', (e) => {
+    progressBar.style.transform = `scaleX(${e.progress})`;
+    scrollbar.classList.add('visible');
+    clearTimeout(sbTimeout);
+    sbTimeout = setTimeout(() => scrollbar.classList.remove('visible'), 1200);
+    const vh = window.innerHeight;
+    const docH = document.documentElement.scrollHeight;
+    const thumbH = Math.max(vh * (vh / docH), 32);
+    const thumbTop = e.progress * (vh - thumbH);
+    scrollThumb.style.height = thumbH + 'px';
+    scrollThumb.style.transform = `translateY(${thumbTop}px)`;
+  });
+
+  // ─── VIEWPORT TAG ────────────────────────────────────────────
+  const viewportTag = document.getElementById('viewportTag');
+  const sections    = [...document.querySelectorAll('[data-section]')];
+
+  lenis.on('scroll', () => {
+    const mid = window.innerHeight / 2;
+    let current = sections[0];
+    sections.forEach(s => {
+      const rect = s.getBoundingClientRect();
+      if (rect.top <= mid) current = s;
+    });
+    viewportTag.textContent = current.dataset.section;
+  });
+
+  // ─── INTERSECTION OBSERVER ──────────────────────────────────
+  const animEls = document.querySelectorAll('[data-animate]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  animEls.forEach(el => io.observe(el));
+
+  // Why-title image reveal
+  const whyTitle = document.querySelector('.why-title');
+  if (whyTitle) {
+    const whyIo = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { whyTitle.classList.add('in'); whyIo.disconnect(); }
+    }, { threshold: 0.2 });
+    whyIo.observe(whyTitle);
+  }
+
+  // ─── HERO INITIAL REVEAL ────────────────────────────────────
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.hero [data-animate]').forEach((el, i) => {
+        setTimeout(() => el.classList.add('in'), i * 120);
+      });
+    }, 800);
+  });
+
+  // ─── SOLUTION PARALLAX ZOOM ─────────────────────────────────
+  const solutionSection = document.getElementById('solution');
+  const solutionText    = document.getElementById('solutionText');
+  const solutionBg      = document.getElementById('solutionBg');
+
+  lenis.on('scroll', () => {
+    if (!solutionSection || !solutionText) return;
+    const rect = solutionSection.getBoundingClientRect();
+    const h  = solutionSection.offsetHeight;
+    const vh = window.innerHeight;
+    const raw = (vh - rect.top) / (h + vh);
+    const p = Math.max(0, Math.min(1, raw));
+    const scale   = 0.7 + p * 0.45;
+    const opacity = p < 0.1 ? p * 10 : p > 0.85 ? (1 - p) * 6.67 : 1;
+    solutionText.style.transform = `scale(${scale})`;
+    solutionText.style.opacity   = Math.max(0, Math.min(1, opacity));
+    if (solutionBg) {
+      solutionBg.style.transform = `translateY(${(p - 0.5) * -60}px) scale(1.08)`;
+    }
+  });
+
+  // ─── ANCHOR LINKS ────────────────────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -80 }); }
+    });
+  });
+
+  // ─── COUNTER ANIMATION ───────────────────────────────────────
+  const counters = [...document.querySelectorAll('[data-count]')]
+    .filter(el => !el.closest('.stats-section'));
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el  = entry.target;
+      const end = parseInt(el.getAttribute('data-count'));
+      let cur = 0;
+      const inc = end / 60;
+      const t = setInterval(() => {
+        cur += inc;
+        if (cur >= end) { cur = end; clearInterval(t); }
+        el.textContent = end >= 1000
+          ? Math.floor(cur).toLocaleString() + '+'
+          : Math.floor(cur);
+      }, 16);
+      cio.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cio.observe(c));
+
+  // ─── CODE TABS ───────────────────────────────────────────────
+  document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-tab-panel="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  // ─── §04 HORIZONTAL SCROLL ──────────────────────────────────
+  (function initHorizontalScroll() {
+    const hSection = document.querySelector('.horizontal');
+    if (!hSection) return;
+
+    gsap.to('.horizontal', {
+      x: () => -(hSection.scrollWidth - window.innerWidth),
+      scrollTrigger: {
+        trigger: '.horizontal',
+        start: 'center center',
+        end: () => '+=' + hSection.scrollWidth,
+        pin: '#horizontal-scroll',
+        scrub: true,
+        invalidateOnRefresh: true,
+      }
+    });
+
+    document.querySelectorAll('.card').forEach((card) => {
+      gsap.from(card, {
+        x: 200, opacity: 0, duration: 0.8,
+        scrollTrigger: {
+          trigger: card,
+          start: 'top bottom',
+          toggleActions: 'play none none reverse',
+        }
+      });
+    });
+  })();
+
+  // ─── §07 → §08 TRANSITION ───────────────────────────────────
+  (function initInuseHorizontal() {
+    const outer        = document.getElementById('inuse-outer');
+    const panels       = gsap.utils.toArray('.iu-panel');
+    const sites        = gsap.utils.toArray('.iu-site');
+    const exitOverlay  = document.getElementById('iu-exit-overlay');
+    const statsSection = document.querySelector('.stats-section');
+
+    if (!outer || !panels.length) return;
+
+    gsap.set(statsSection, { clipPath: 'inset(100% 0 0 0)', y: 60, opacity: 0 });
+
+    function revealStatsContent() {
+      const statItems = statsSection.querySelectorAll('.fade-up');
+      statItems.forEach((el, i) => {
+        gsap.fromTo(el,
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: i * 0.1, clearProps: 'all' }
+        );
+      });
+      statsSection.querySelectorAll('[data-count]').forEach((el) => {
+        const end = parseInt(el.getAttribute('data-count'));
+        let cur = 0;
+        const inc = end / 60;
+        const t = setInterval(() => {
+          cur += inc;
+          if (cur >= end) { cur = end; clearInterval(t); }
+          el.textContent = end >= 1000
+            ? Math.floor(cur).toLocaleString() + '+'
+            : Math.floor(cur);
+        }, 16);
+      });
+    }
+
+    function resetStatsContent() {
+      statsSection.querySelectorAll('.fade-up').forEach(el => gsap.set(el, { opacity: 0, y: 40 }));
+      statsSection.querySelectorAll('[data-count]').forEach(el => { el.textContent = '0'; });
+    }
+
+    const totalPanels = panels.length;
+    const scrollDist  = () => window.innerWidth * (totalPanels - 1);
+
+    const iuTween = gsap.to(panels, {
+      xPercent: -100 * (totalPanels - 1),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: outer, pin: true, anticipatePin: 1, scrub: 0.8,
+        snap: {
+          snapTo: 1 / (totalPanels - 1),
+          duration: { min: 0.25, max: 0.55 },
+          delay: 0.08, ease: 'power2.inOut',
+        },
+        start: 'top top',
+        end: () => '+=' + scrollDist(),
+        invalidateOnRefresh: true,
+        onLeave: () => {
+          gsap.fromTo(statsSection,
+            { clipPath: 'inset(100% 0 0 0)', y: 60, opacity: 0 },
+            { clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1,
+              duration: 1.1, ease: 'power3.out',
+              clearProps: 'clipPath,y,opacity',
+              onComplete: revealStatsContent,
+            }
+          );
+        },
+        onEnterBack: () => {
+          resetStatsContent();
+          gsap.to(statsSection, { clipPath: 'inset(100% 0 0 0)', y: 60, opacity: 0, duration: 0.5, ease: 'power2.in' });
+        },
+      }
+    });
+
+    gsap.to('.iu-logo', {
+      fontSize: '1.4rem', top: '1.2rem',
+      scrollTrigger: { trigger: outer, start: 'top top', end: () => '+=' + window.innerWidth, scrub: 0.5 }
+    });
+
+    gsap.to('.iu-line', {
+      height: '12rem',
+      scrollTrigger: { trigger: '.iu-line', scrub: 0.5, start: 'center center', end: () => '+=' + window.innerWidth * 1.5 }
+    });
+
+    const lastPanelStart = window.innerWidth * (totalPanels - 2);
+    const lastPanelEnd   = window.innerWidth * (totalPanels - 1);
+
+    gsap.fromTo(exitOverlay, { opacity: 0 }, {
+      opacity: 1, ease: 'none',
+      scrollTrigger: {
+        trigger: outer,
+        start: () => `top+=${lastPanelStart} top`,
+        end:   () => `top+=${lastPanelEnd} top`,
+        scrub: 0.6, invalidateOnRefresh: true,
+      }
+    });
+
+    sites.forEach(el => {
+      gsap.to(el.querySelector('.iu-block'), { x: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-block'), start: 'top bottom', end: '+=' + window.innerWidth, scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-shape'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-shape'), start: 'top bottom', end: '+=50%', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-huge'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-huge'), start: 'top bottom', end: '+=100%', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-caption'), { x: 0, y: 0,
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-caption'), start: 'top bottom', end: '+=1000', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-source'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-source'), start: 'top bottom', end: '+=10%', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-quote'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-quote'), start: 'top bottom', end: '+=20%', scrub: 0.5 }
+      });
+    });
+
+    sites.forEach(el => {
+      el.addEventListener('click', () => {
+        const url = el.getAttribute('data-url');
+        if (url) window.open(url, '_blank');
+      });
+    });
+
+  })();
+
+  // ─── VELOCITY SKEW ──────────────────────────────────────────
+  let currentSkew = 0;
+  lenis.on('scroll', ({ velocity }) => {
+    const target = velocity * 0.4;
+    currentSkew += (target - currentSkew) * 0.1;
+    document.querySelectorAll('.card').forEach(c => {
+      gsap.set(c, { skewY: currentSkew });
+    });
+  });
+
+  // ─── §06 FEATURES GRID ANIMATION ────────────────────────────
+  (function initFeaturesGridAnim() {
+    const grid     = document.getElementById('featuresGrid');
+    const cards    = gsap.utils.toArray('.feature-card');
+    const scanline = document.getElementById('featuresScanline');
+
+    if (!grid || !cards.length) return;
+
+    gsap.set(cards, { opacity: 0, y: 48, scale: 0.94, clipPath: 'inset(0 0 100% 0)' });
+    const nums  = cards.map(c => c.querySelector('.feature-card-number'));
+    const texts = cards.map(c => c.querySelector('.feature-card-text'));
+    gsap.set(nums,  { opacity: 0, y: 20, scale: 0.85 });
+    gsap.set(texts, { opacity: 0, y: 10 });
+
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: grid, start: 'top 78%', end: 'bottom 25%', toggleActions: 'play none none none' }
+    });
+
+    tl.fromTo(scanline,
+      { top: '0%', opacity: 0.7 },
+      { top: '100%', opacity: 0, duration: 0.7, ease: 'none' }, 0
+    );
+
+    tl.to(cards, {
+      opacity: 1, y: 0, scale: 1, clipPath: 'inset(0 0 0% 0)',
+      duration: 0.72, ease: 'power3.out',
+      stagger: { amount: 0.65, grid: [3, 3], from: 'start', ease: 'power1.inOut' },
+    }, 0.05);
+
+    tl.to(nums, {
+      opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(2)',
+      stagger: { amount: 0.55, grid: [3, 3], from: 'start' },
+      onStart() {
+        nums.forEach((num, i) => {
+          const finalVal = (i + 1).toString().padStart(2, '0');
+          let frame = 0;
+          const totalFrames = 16 + i * 2;
+          const chars = '0123456789';
+          const interval = setInterval(() => {
+            if (frame >= totalFrames) { num.textContent = finalVal; clearInterval(interval); return; }
+            num.textContent = chars[Math.floor(Math.random()*10)] + chars[Math.floor(Math.random()*10)];
+            frame++;
+          }, 32);
+        });
+      }
+    }, 0.18);
+
+    tl.to(texts, {
+      opacity: 1, y: 0, duration: 0.45, ease: 'power2.out',
+      stagger: { amount: 0.55, grid: [3, 3], from: 'start' },
+    }, 0.32);
+
+    tl.call(() => {
+      cards.forEach((card, i) => {
+        const delay = i * 0.072;
+        setTimeout(() => {
+          card.classList.add('fc-shimmer');
+          setTimeout(() => card.classList.add('fc-line'), 80);
+          setTimeout(() => card.classList.remove('fc-shimmer'), 1100);
+        }, delay * 1000);
+      });
+    }, null, '>');
+
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => gsap.to(card, { y: -5, duration: 0.4, ease: 'power2.out', overwrite: 'auto' }));
+      card.addEventListener('mouseleave', () => gsap.to(card, { y:  0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' }));
+    });
+
+  })();
+
+  // ─── FINAL REFRESH ───────────────────────────────────────────
+  ScrollTrigger.refresh();
+
+</script>
+</body>
+</html>

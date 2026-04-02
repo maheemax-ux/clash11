@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aqua – Water Conservation</title>
+  <meta name="description" content="Aqua is a movement to protect, conserve, and restore every drop — from rainwater harvesting to smart irrigation, watershed care to community action." />
+
+  <!-- Lenis CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.21/dist/lenis.css" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet" />
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis JS -->
+  <script src="https://unpkg.com/lenis@1.3.21/dist/lenis.min.js"></script>
+
+  <style>
+    /* ─── VARIABLES & RESET ─────────────────────── */
+    :root {
+      --black:   #030d17;
+      --white:   #e4f4ff;
+      --blue:    #1ac8ed;
+      --blue-0:  rgba(26,200,237,0);
+      --grey:    #4a6878;
+      --card-bg: rgba(228,244,255,0.05);
+
+      --font-anton:   'Anton', sans-serif;
+      --font-pan:     'Panchang', sans-serif;
+      --font-body:    'Roboto', sans-serif;
+
+      --ease-expo:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-expo: cubic-bezier(0.87, 0, 0.13, 1);
+
+      --mx:  clamp(16px, 4.2vw, 80px);
+      --gap: clamp(8px, 1.4vw, 24px);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: auto;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    ul, li { list-style: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    /* ─── TYPOGRAPHY ────────────────────────────── */
+    .h1 { font-family:var(--font-anton); font-size:clamp(48px,8.5vw,160px); line-height:.95; text-transform:uppercase; letter-spacing:-.02em; }
+    .h2 { font-family:var(--font-anton); font-size:clamp(36px,5.5vw,96px);  line-height:1;   text-transform:uppercase; letter-spacing:-.01em; }
+    .h3 { font-family:var(--font-pan);   font-weight:600; font-size:clamp(14px,1.8vw,32px);  text-transform:uppercase; }
+    .h4 { font-family:var(--font-pan);   font-weight:600; font-size:clamp(14px,1.4vw,24px); }
+    .p   { font-size:clamp(14px,1.25vw,20px); line-height:1.6; font-weight:300; }
+    .p-l { font-size:clamp(18px,2.2vw,40px);  line-height:1.4; font-weight:300; }
+    .p-s { font-size:clamp(12px,1vw,16px);    line-height:1.6; }
+    .p-xs{ font-size:clamp(10px,.8vw,13px);   line-height:1.6; text-transform:uppercase; letter-spacing:.05em; }
+
+    .contrast  { color:var(--blue); }
+    .grey      { color:var(--grey); }
+    .semi-bold { font-weight:500; }
+
+    /* ─── LAYOUT ────────────────────────────────── */
+    .l-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); padding:0 var(--mx); }
+    .l-block{ padding:0 var(--mx); }
+
+    /* ─── SECTION LABEL BADGE ───────────────────── */
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-pan);
+      font-size: clamp(9px, .7vw, 11px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--blue);
+      padding: 6px 12px;
+      border: 1px solid rgba(26,200,237,.25);
+      border-radius: 999px;
+      margin-bottom: clamp(24px, 3vw, 48px);
+      background: rgba(26,200,237,.05);
+    }
+    .section-tag::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: block;
+    }
+    .section-tag.dark {
+      color: var(--black);
+      border-color: rgba(3,13,23,.15);
+      background: rgba(3,13,23,.04);
+    }
+    .section-tag.dark::before { background: var(--black); }
+
+    /* ─── PROGRESS BAR ──────────────────────────── */
+    .progress-bar {
+      position: fixed; top:0; left:0; height:2px;
+      background: var(--blue); z-index:9999;
+      transform-origin: left; transform: scaleX(0); width:100%;
+      transition: transform .05s linear;
+    }
+
+    /* ─── CUSTOM SCROLLBAR ──────────────────────── */
+    .scrollbar {
+      position:fixed; top:0; right:0; width:3px; height:100vh;
+      z-index:9999; opacity:0; transition:opacity .4s;
+    }
+    .scrollbar.visible { opacity:1; }
+    .scrollbar-thumb {
+      width:100%; background:var(--blue); border-radius:2px;
+      transform-origin: top;
+    }
+
+    /* ─── RADIAL GLOW ───────────────────────────── */
+    .bg-glow {
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+    }
+    .bg-glow::after {
+      content:''; position:absolute;
+      top:50%; left:50%; transform:translate(-50%,-10%);
+      width:200vw; height:100vw;
+      background:radial-gradient(ellipse at center, var(--blue) 0%, var(--blue-0) 60%);
+      opacity:.04;
+    }
+
+    /* ─── WATER RIPPLE OVERLAY ──────────────────── */
+    .water-grid {
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-image:
+        radial-gradient(ellipse 200px 60px at 50% 50%, rgba(26,200,237,.018) 0%, transparent 70%),
+        linear-gradient(to right, rgba(26,200,237,.018) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(26,200,237,.018) 1px, transparent 1px);
+      background-size: 100% 100%, 70px 70px, 70px 70px;
+    }
+
+    /* Animated ripple rings */
+    .water-ripple {
+      position:fixed; top:50%; left:50%; pointer-events:none; z-index:0;
+      transform: translate(-50%, -50%);
+    }
+    .water-ripple::before,
+    .water-ripple::after {
+      content:''; position:absolute;
+      border-radius:50%;
+      border:1px solid rgba(26,200,237,.06);
+      transform: translate(-50%, -50%);
+      animation: rippleExpand 8s ease-out infinite;
+    }
+    .water-ripple::before {
+      width:60vw; height:60vw;
+      animation-delay:0s;
+    }
+    .water-ripple::after {
+      width:90vw; height:90vw;
+      animation-delay:4s;
+    }
+    @keyframes rippleExpand {
+      0%   { opacity:.5; transform:translate(-50%,-50%) scale(0.8); }
+      100% { opacity:0;  transform:translate(-50%,-50%) scale(1.2); }
+    }
+
+    /* ─── REVEAL ANIMATIONS ─────────────────────── */
+    .reveal { overflow:hidden; }
+    .reveal > * {
+      transform: translateY(110%);
+      transition: transform 1.2s var(--ease-expo);
+      display: inline-block;
+    }
+    .reveal.in > * { transform: translateY(0); }
+
+    .fade-up {
+      opacity:0; transform:translateY(60px);
+      transition: opacity 1s var(--ease-expo), transform 1.2s var(--ease-expo);
+    }
+    .fade-up.in { opacity:1; transform:translateY(0); }
+
+    .d1 { transition-delay:.1s; }
+    .d2 { transition-delay:.2s; }
+    .d3 { transition-delay:.3s; }
+    .d4 { transition-delay:.4s; }
+    .d5 { transition-delay:.5s; }
+
+    /* ─── NAV ───────────────────────────────────── */
+    .nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      padding:clamp(12px,1.5vw,28px) var(--mx);
+      display:flex; justify-content:space-between; align-items:center;
+      mix-blend-mode:difference;
+    }
+    .nav-logo {
+      font-family:var(--font-anton); font-size:clamp(18px,1.5vw,28px);
+      text-transform:uppercase; letter-spacing:.1em; color:#fff;
+    }
+    .nav-links { display:flex; gap:clamp(16px,2.5vw,48px); }
+    .nav-links a {
+      font-weight:500; font-size:clamp(10px,.85vw,14px);
+      text-transform:uppercase; letter-spacing:.08em; color:#fff;
+      position:relative; padding-bottom:2px;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:0; left:0;
+      width:0; height:1px; background:var(--blue);
+      transition:width .6s var(--ease-expo);
+    }
+    .nav-links a:hover::after { width:100%; }
+    @media(max-width:768px){ .nav-links { display:none; } }
+
+    /* ─── HERO ──────────────────────────────────── */
+    .hero {
+      position:relative; height:100svh; z-index:1;
+      display:flex; flex-direction:column; justify-content:space-between;
+    }
+
+    /* Hero water-light caustic background */
+    .hero-bg-img {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      opacity:0;
+      animation: heroBgReveal 2.4s var(--ease-expo) 0.4s forwards;
+      overflow:hidden;
+    }
+    .hero-bg-img::before {
+      content:''; position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 35%, rgba(26,200,237,0.09) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 30% at 25% 70%, rgba(0,120,200,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 25% at 78% 25%, rgba(26,200,237,0.05) 0%, transparent 55%);
+    }
+    /* Caustic shimmer lines */
+    .hero-bg-img::after {
+      content:''; position:absolute; inset:0;
+      background-image:
+        linear-gradient(105deg, transparent 30%, rgba(26,200,237,.04) 50%, transparent 70%),
+        linear-gradient(225deg, transparent 30%, rgba(26,200,237,.03) 50%, transparent 70%);
+      animation: causticShimmer 6s ease-in-out infinite alternate;
+    }
+    @keyframes causticShimmer {
+      from { opacity:0.5; transform:skewX(-2deg) scale(1.02); }
+      to   { opacity:1;   transform:skewX(2deg)  scale(1); }
+    }
+    @keyframes heroBgReveal {
+      from { opacity:0; }
+      to   { opacity:1; }
+    }
+    .hero-bg-tint {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      background: linear-gradient(
+        to bottom,
+        rgba(3,13,23,0.65) 0%,
+        rgba(3,13,23,0.12) 45%,
+        rgba(3,13,23,0.82) 100%
+      );
+    }
+    .hero-title-wrap, .hero-subtitle-wrap, .hero-bottom { position:relative; z-index:1; }
+    .hero-title-wrap { padding-top:clamp(80px,12vh,160px); text-align:center; }
+
+    /* Hero wordmark */
+    .hero-wordmark {
+      font-family: var(--font-anton);
+      font-size: clamp(68px, 15vw, 220px);
+      text-transform: uppercase;
+      letter-spacing: -.04em;
+      line-height: .88;
+      text-align: center;
+      display: block;
+      color: var(--blue);
+    }
+    .hero-wordmark span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px);
+      animation: wordReveal 1.8s var(--ease-expo) forwards;
+    }
+    .hero-wordmark span:nth-child(1){ animation-delay:.08s; }
+    .hero-wordmark span:nth-child(2){ animation-delay:.18s; }
+    .hero-wordmark span:nth-child(3){ animation-delay:.28s; }
+    .hero-wordmark span:nth-child(4){ animation-delay:.38s; }
+    .hero-wordmark span:nth-child(5){ animation-delay:.48s; }
+    .hero-wordmark span:nth-child(6){ animation-delay:.58s; }
+    .hero-wordmark span:nth-child(7){ animation-delay:.68s; }
+
+    @keyframes wordReveal {
+      from { opacity:0; transform:translateY(40px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .hero-subtitle-wrap { text-align:center; margin-top:clamp(12px,2vw,32px); }
+    .hero-bottom {
+      padding:0 var(--mx) clamp(24px,3vw,48px);
+      display:grid; grid-template-columns:1fr 2fr 1fr; align-items:end; gap:var(--gap);
+    }
+    @media(max-width:768px){ .hero-bottom { grid-template-columns:1fr; gap:16px; } }
+    .scroll-hint { display:flex; flex-direction:column; gap:4px; }
+    @media(max-width:768px){ .scroll-hint { display:none; } }
+    .scroll-hint p { font-size:clamp(10px,.75vw,12px); text-transform:uppercase; letter-spacing:.1em; font-weight:400; }
+
+    .scroll-wheel {
+      width:22px; height:34px;
+      border:1.5px solid rgba(255,255,255,.3);
+      border-radius:12px;
+      position:relative; margin-bottom:8px;
+    }
+    .scroll-wheel::after {
+      content:''; position:absolute; top:5px; left:50%; transform:translateX(-50%);
+      width:3px; height:6px; background:var(--blue); border-radius:2px;
+      animation: wheelScroll 1.8s var(--ease-expo) infinite;
+    }
+    @keyframes wheelScroll {
+      0%   { opacity:1; transform:translateX(-50%) translateY(0); }
+      60%  { opacity:0; transform:translateX(-50%) translateY(12px); }
+      100% { opacity:0; transform:translateX(-50%) translateY(0); }
+    }
+
+    .hero-description p { font-size:clamp(12px,1vw,16px); line-height:1.6; }
+    .hero-ctas { display:flex; justify-content:flex-end; }
+    @media(max-width:768px){ .hero-ctas{ justify-content:flex-start; } }
+
+    /* ─── BUTTON ────────────────────────────────── */
+    .btn {
+      display:inline-flex; align-items:center;
+      font-family:var(--font-body); font-weight:900;
+      font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.04em;
+      color:var(--black); cursor:pointer; border:none; background:none; overflow:hidden;
+    }
+    .btn-icon {
+      width:clamp(36px,3.3vw,48px); height:clamp(36px,3.3vw,48px);
+      background:var(--black); border:1px solid var(--blue);
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; transition:border-color .6s var(--ease-expo); position:relative; z-index:2;
+    }
+    .btn-icon svg { width:clamp(14px,1.4vw,20px); height:clamp(14px,1.4vw,20px); color:var(--blue); transition:color .6s var(--ease-expo); }
+    .btn-label {
+      position:relative; z-index:2; padding:0 clamp(12px,1.5vw,24px);
+      height:clamp(36px,3.3vw,48px); display:flex; align-items:center;
+      background:var(--blue); transition:background .6s var(--ease-expo);
+    }
+    .btn:hover .btn-label { background:var(--white); }
+    .btn:hover .btn-icon  { border-color:var(--white); }
+    .btn:hover .btn-icon svg { color:var(--white); }
+
+    /* ─── WHY SECTION ───────────────────────────── */
+    .why-section {
+      position:relative; z-index:1;
+      padding:clamp(80px,12vw,200px) 0;
+    }
+    .why-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); padding:0 var(--mx); }
+    .why-title { grid-column:1/5; position:sticky; top:30vh; align-self:start; }
+    @media(max-width:768px){ .why-title { grid-column:1/-1; position:relative; top:0; margin-bottom:48px; } }
+    .why-features { grid-column:6/13; display:flex; flex-direction:column; gap:clamp(48px,6vw,120px); }
+    @media(max-width:768px){ .why-features { grid-column:1/-1; } }
+    .why-feature {
+      padding-bottom:clamp(32px,4vw,80px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .why-feature:last-child { border-bottom:none; }
+    .why-feature h3 { margin-bottom:clamp(12px,1.2vw,20px); }
+    .why-feature p  { color:rgba(228,244,255,.7); }
+
+    /* Why sidebar — water depth visualization */
+    .why-img-reveal {
+      width:100%; aspect-ratio:16/10;
+      border-radius:4px;
+      margin-top:clamp(28px,3vw,48px);
+      opacity:0; transform:translateY(24px);
+      transition: opacity 1.2s var(--ease-expo) 0.3s, transform 1.4s var(--ease-expo) 0.3s;
+      overflow:hidden; position:relative;
+      background: linear-gradient(180deg,
+        rgba(26,200,237,0.12) 0%,
+        rgba(0,80,140,0.25) 40%,
+        rgba(3,13,23,0.95) 100%
+      );
+      border: 1px solid rgba(26,200,237,.18);
+    }
+    /* Water surface shimmer */
+    .why-img-reveal::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; height:35%;
+      background: linear-gradient(105deg,
+        transparent 20%,
+        rgba(26,200,237,.1) 40%,
+        rgba(200,240,255,.08) 50%,
+        transparent 70%
+      );
+      animation: waterSurface 4s ease-in-out infinite alternate;
+    }
+    /* Depth lines */
+    .why-img-reveal::after {
+      content:'';
+      position:absolute; inset:0;
+      background-image:
+        linear-gradient(to bottom, rgba(26,200,237,.06) 1px, transparent 1px);
+      background-size: 100% 18px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%, black 100%);
+    }
+    @keyframes waterSurface {
+      from { transform:translateX(-10%) skewX(-3deg); opacity:0.6; }
+      to   { transform:translateX(10%)  skewX(3deg);  opacity:1; }
+    }
+    .why-title.in .why-img-reveal { opacity:1; transform:translateY(0); }
+
+    /* ─── RETHINK SECTION ───────────────────────── */
+    .rethink-section {
+      position:relative; z-index:1;
+      padding:clamp(60px,8vw,160px) 0;
+    }
+    .rethink-highlight {
+      text-align:center;
+      padding:clamp(80px,15vh,200px) var(--mx);
+      position:relative; overflow:hidden;
+    }
+    /* Deep water glow */
+    .rethink-highlight::before {
+      content:''; position:absolute; inset:-20%; z-index:0;
+      background:
+        radial-gradient(ellipse 65% 50% at 50% 50%, rgba(26,200,237,0.07) 0%, transparent 70%);
+    }
+    /* Flowing water line that sweeps across */
+    .rethink-highlight::after {
+      content:''; position:absolute; left:-100%; right:-100%; height:1px;
+      background:linear-gradient(90deg, transparent 0%, rgba(26,200,237,0.5) 50%, transparent 100%);
+      top:0;
+      animation: waterFlow 5s linear infinite;
+      z-index:0;
+    }
+    @keyframes waterFlow {
+      from { top:5%; opacity:0.8; }
+      to   { top:95%; opacity:0; }
+    }
+    .rethink-highlight > * { position:relative; z-index:1; }
+
+    .rethink-body {
+      max-width:800px; margin:0 auto; padding:clamp(40px,5vw,80px) var(--mx);
+    }
+    .rethink-body p { color:rgba(228,244,255,.7); margin-bottom:1.5em; }
+    .rethink-body a { color:var(--blue); font-weight:500; position:relative; }
+    .rethink-body a::after {
+      content:''; position:absolute; bottom:-1px; left:0; width:100%; height:1px;
+      background:var(--blue); transform:scaleX(0); transform-origin:right;
+      transition:transform .6s var(--ease-expo);
+    }
+    .rethink-body a:hover::after { transform:scaleX(1); transform-origin:left; }
+
+    /* ─── HORIZONTAL SCROLL ─────────────────────── */
+    #horizontal-scroll { position:relative; z-index:1; overflow:hidden; }
+    .horizontal-scroll-wrapper { display:flex; width:fit-content; }
+    .horizontal {
+      display:flex; gap:clamp(16px,2vw,32px);
+      padding:clamp(60px,10vh,160px) var(--mx);
+    }
+    .horizontal > div { flex-shrink:0; }
+    .card {
+      width:clamp(280px,28vw,480px); height:clamp(360px,40vh,560px);
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      backdrop-filter:blur(10px);
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:clamp(24px,3vw,48px); position:relative; overflow:hidden;
+      transition:border-color .6s var(--ease-expo);
+    }
+    .card:hover { border-color:rgba(26,200,237,.4); }
+    .card .count {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(48px,5vw,96px); color:var(--blue);
+      line-height:1; position:absolute;
+      top:clamp(16px,2vw,32px); right:clamp(16px,2vw,32px);
+      opacity:.25;
+    }
+    .card h2 {
+      font-family:var(--font-anton); font-size:clamp(28px,3vw,56px);
+      text-transform:uppercase; line-height:.95; letter-spacing:-.01em;
+    }
+
+    /* Moving grid — water stream flowing upward */
+    .moving-grid {
+      position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+      z-index:1; pointer-events:none;
+      background-size:40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(26,200,237,.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(26,200,237,.06) 1px, transparent 1px);
+      mask-image:radial-gradient(circle at center,black 20%,transparent 60%);
+      -webkit-mask-image:radial-gradient(circle at center,black 20%,transparent 60%);
+      transform:perspective(500px) rotateX(60deg) translateY(-100px);
+      animation:gridMove 3.5s linear infinite;
+    }
+    @keyframes gridMove {
+      from { background-position:0 0; }
+      to   { background-position:0 40px; }
+    }
+
+    .horiz-header {
+      position:relative; z-index:2;
+      padding:clamp(48px,6vw,100px) var(--mx) 0;
+      display:flex; align-items:flex-end; justify-content:space-between;
+    }
+    @media(max-width:768px){ .horiz-header { flex-direction:column; align-items:flex-start; gap:16px; } }
+
+    /* ─── SOLUTION / STICKY ZOOM ────────────────── */
+    .solution-section { position:relative; z-index:1; height:300vh; }
+    .solution-inner {
+      position:sticky; top:0; height:100vh;
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+    .solution-bg {
+      position:absolute; inset:-5%; z-index:0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(26,200,237,0.05) 0%, transparent 70%);
+      will-change: transform;
+    }
+    /* Animated water droplet ripples */
+    .solution-dots {
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+    }
+    .solution-dots::before {
+      content:''; position:absolute; inset:0;
+      background-image:
+        radial-gradient(circle 1px at 22% 28%, rgba(26,200,237,0.6) 0%, transparent 100%),
+        radial-gradient(circle 1px at 76% 22%, rgba(26,200,237,0.5) 0%, transparent 100%),
+        radial-gradient(circle 1px at 62% 68%, rgba(26,200,237,0.4) 0%, transparent 100%),
+        radial-gradient(circle 1px at 38% 78%, rgba(26,200,237,0.5) 0%, transparent 100%),
+        radial-gradient(circle 1px at 88% 52%, rgba(26,200,237,0.45) 0%, transparent 100%),
+        radial-gradient(circle 1px at 14% 62%, rgba(26,200,237,0.4) 0%, transparent 100%),
+        radial-gradient(circle 2px at 50% 45%, rgba(26,200,237,0.7) 0%, transparent 100%),
+        radial-gradient(circle 1px at 33% 35%, rgba(26,200,237,0.35) 0%, transparent 100%),
+        radial-gradient(circle 1px at 68% 85%, rgba(26,200,237,0.35) 0%, transparent 100%);
+      animation: dropletPulse 4s ease-in-out infinite alternate;
+    }
+    .solution-dots::after {
+      content:''; position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 45% 45% at 50% 50%, rgba(26,200,237,.06) 0%, transparent 70%);
+      animation: dropletPulse 4s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes dropletPulse {
+      from { opacity:0.35; transform:scale(0.98); }
+      to   { opacity:1;    transform:scale(1.02); }
+    }
+    .solution-overlay {
+      position:absolute; inset:0; z-index:1;
+      background:
+        radial-gradient(ellipse 55% 55% at 50% 50%, rgba(3,13,23,0) 0%, rgba(3,13,23,0.93) 70%);
+    }
+    .solution-text { position:relative; z-index:2; text-align:center; }
+    .solution-line { display:block; margin-bottom:.1em; }
+
+    /* ─── FEATURES (LIGHT) ──────────────────────── */
+    .features-section {
+      position:relative; z-index:1;
+      background:var(--white); color:var(--black);
+      padding:clamp(80px,12vw,200px) 0;
+      overflow:hidden;
+    }
+    .features-section::before {
+      content:'';
+      position:absolute; top:0; right:0; width:45%; height:55%;
+      background:linear-gradient(135deg, rgba(26,200,237,0.07) 0%, transparent 60%);
+      pointer-events:none;
+    }
+    .features-intro { padding:0 var(--mx); max-width:1000px; margin-bottom:clamp(60px,8vw,160px); }
+    .features-intro a { color:var(--black); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+    .features-grid-wrap {
+      padding:0 var(--mx); display:grid; grid-template-columns:1fr 2fr;
+      gap:clamp(24px,4vw,80px);
+    }
+    @media(max-width:768px){ .features-grid-wrap { grid-template-columns:1fr; } }
+    .features-label { position:sticky; top:30vh; align-self:start; }
+    @media(max-width:768px){ .features-label { position:relative; top:0; } }
+    .features-label .grey { color:#999; }
+    .features-cards {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,1vw,16px);
+      position:relative;
+    }
+    @media(max-width:768px){ .features-cards { grid-template-columns:repeat(2,1fr); } }
+
+    .feature-card {
+      aspect-ratio:1;
+      background:rgba(3,13,23,.03);
+      border:1px solid rgba(3,13,23,.08);
+      padding:clamp(16px,1.8vw,28px);
+      display:flex; flex-direction:column; justify-content:space-between;
+      cursor:default; position:relative; overflow:hidden;
+      transition:border-color .5s var(--ease-expo), background .5s var(--ease-expo);
+      will-change: transform, opacity, clip-path;
+    }
+    .feature-card:hover {
+      border-color:rgba(26,200,237,.45);
+      background:rgba(26,200,237,.04);
+    }
+    .feature-card::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; bottom:0;
+      background:linear-gradient(105deg, transparent 30%, rgba(26,200,237,.15) 50%, transparent 70%);
+      transform:translateX(-120%); pointer-events:none; z-index:2;
+    }
+    .feature-card.fc-shimmer::before { animation: fcShimmer .9s cubic-bezier(0.4,0,0.2,1) forwards; }
+    @keyframes fcShimmer {
+      from { transform:translateX(-120%); }
+      to   { transform:translateX(120%); }
+    }
+    .feature-card::after {
+      content:''; position:absolute; top:0; left:0;
+      height:2px; width:0%;
+      background:linear-gradient(90deg, var(--blue), rgba(26,200,237,0));
+      transition:width 0s; pointer-events:none; z-index:3;
+    }
+    .feature-card.fc-line::after { animation: fcLine .7s var(--ease-expo) forwards; }
+    @keyframes fcLine {
+      from { width:0%; }
+      to   { width:100%; }
+    }
+    .feature-card-number {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(32px,3.5vw,64px); color:var(--black); line-height:1;
+      opacity:.13;
+    }
+    .feature-card-text {
+      font-size:clamp(11px,1vw,16px); line-height:1.3;
+      font-weight:400; text-transform:uppercase;
+    }
+    .feature-card:hover .feature-card-number { opacity:.22; }
+
+    .features-scanline {
+      position:absolute; top:0; left:0; right:0; height:3px;
+      background:linear-gradient(90deg, transparent, var(--blue), transparent);
+      opacity:0; pointer-events:none; z-index:10;
+      grid-column: 1 / -1; filter:blur(1px);
+      box-shadow: 0 0 12px 2px rgba(26,200,237,0.4);
+    }
+
+    /* ─── IN USE ────────────────────────────────── */
+    #inuse-outer {
+      position:relative; z-index:1; height:100vh; overflow:hidden;
+      background:var(--black);
+    }
+    .iu-logo {
+      position:absolute; z-index:20;
+      top:clamp(16px,4vh,48px); left:var(--mx);
+      font-family:var(--font-anton);
+      font-size:clamp(1.8rem,5.5vw,7.5rem);
+      text-transform:uppercase; line-height:.88;
+      color:#fff; pointer-events:none; mix-blend-mode:difference;
+    }
+    .iu-wrapper { display:flex; flex-wrap:nowrap; height:100vh; width:fit-content; }
+    .iu-panel {
+      position:relative; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      width:100vw; height:100vh; overflow:hidden;
+    }
+    .iu-intro { background:var(--black); }
+    .iu-intro-center {
+      display:flex; flex-direction:column; align-items:center;
+      gap:clamp(12px,1.5vw,24px); z-index:2; pointer-events:none;
+    }
+    .iu-intro-title {
+      font-family:var(--font-anton); font-size:clamp(52px,9vw,148px);
+      text-transform:uppercase; line-height:.9; letter-spacing:-.02em; text-align:center;
+    }
+    .iu-intro-title .c { color:var(--blue); }
+    .iu-line {
+      width:2px; height:clamp(1.5rem,3vw,4rem);
+      background:linear-gradient(to bottom, var(--blue), rgba(26,200,237,0));
+    }
+    .iu-intro-hint {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(9px,.72vw,11px); text-transform:uppercase;
+      letter-spacing:.15em; color:rgba(228,244,255,.35);
+      display:flex; align-items:center; gap:8px;
+    }
+    .iu-intro-hint::after {
+      content:'→'; color:var(--blue); font-size:1.1em;
+      animation: iuHintPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes iuHintPulse {
+      0%,100%{ transform:translateX(0); opacity:1; }
+      50%    { transform:translateX(7px); opacity:.4; }
+    }
+    .iu-site::before {
+      content:''; position:absolute; top:0; left:0; bottom:0; width:3px;
+      background:var(--iu-accent); z-index:30;
+    }
+    .iu-block { position:absolute; top:0; right:0; bottom:0; width:52%; z-index:0; transform:translateX(-100%); }
+    .iu-huge {
+      font-family:var(--font-anton); font-size:clamp(6rem,18vw,24rem);
+      text-transform:uppercase; line-height:.95; letter-spacing:-.03em; text-align:center;
+      position:absolute; left:0; right:0; transform:translateY(100%);
+      opacity:.12; pointer-events:none; z-index:1;
+    }
+    .iu-shape {
+      position:absolute; left:26%; top:50%;
+      transform:translate(-50%, calc(-50% - 100vh)); z-index:10; pointer-events:none;
+    }
+    .iu-shape-inner {
+      width:clamp(120px,15vw,240px); height:clamp(120px,15vw,240px);
+      border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--font-anton); font-size:clamp(28px,4vw,64px);
+      text-transform:uppercase; color:#fff; position:relative;
+    }
+    .iu-shape-inner::after {
+      content:''; position:absolute; inset:0; border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), transparent 65%);
+    }
+    .iu-caption {
+      position:absolute; bottom:clamp(24px,4vw,52px); left:clamp(24px,4vw,52px);
+      width:clamp(160px,20vw,300px); font-size:clamp(12px,1.05vw,16px); line-height:1.6;
+      color:rgba(228,244,255,.55); font-weight:300; transform:translate(100%,100%); z-index:20;
+    }
+    .iu-source {
+      position:absolute; top:clamp(24px,4vw,52px); right:clamp(24px,4vw,52px);
+      font-family:var(--font-anton); font-size:clamp(20px,2.8vw,48px);
+      text-transform:uppercase; letter-spacing:-.01em; text-align:right; line-height:.95;
+      transform:translateY(-200%); z-index:20;
+    }
+    .iu-source span {
+      display:block; font-family:var(--font-pan); font-size:clamp(9px,.7vw,11px); font-weight:600;
+      color:rgba(228,244,255,.4); letter-spacing:.14em; margin-bottom:4px; text-transform:uppercase;
+    }
+    .iu-quote {
+      position:absolute; bottom:clamp(24px,4vw,52px); right:clamp(24px,4vw,52px);
+      font-family:var(--font-pan); font-weight:600; font-size:clamp(13px,1.5vw,22px);
+      text-transform:uppercase; letter-spacing:-.01em; text-align:right; line-height:1.2;
+      width:clamp(100px,18vw,240px); transform:translateY(200%); z-index:20;
+    }
+    .iu-index {
+      position:absolute; top:clamp(24px,4vw,52px); left:clamp(24px,4vw,52px);
+      font-family:var(--font-pan); font-weight:600; font-size:clamp(8px,.62vw,10px);
+      letter-spacing:.15em; text-transform:uppercase; color:rgba(26,200,237,.4); z-index:20;
+    }
+    .iu-site { cursor:pointer; }
+    #iu-exit-overlay {
+      position:absolute; inset:0; z-index:40;
+      background:linear-gradient(to bottom, transparent 0%, var(--black) 100%);
+      opacity:0; pointer-events:none;
+    }
+
+    /* ─── STATS ─────────────────────────────────── */
+    .stats-section { position:relative; z-index:2; padding:clamp(100px,15vw,280px) 0; overflow:hidden; }
+    /* Underwater depth glow */
+    .stats-section::before {
+      content:''; position:absolute; inset:0; z-index:0;
+      background:
+        radial-gradient(ellipse 100% 60% at 50% 50%, rgba(0,60,120,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 30% 50%, rgba(26,200,237,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 70% 50%, rgba(26,200,237,0.04) 0%, transparent 60%);
+      mask-image:linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+      -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%);
+    }
+    /* Depth lines */
+    .stats-section::after {
+      content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+      background-image:
+        linear-gradient(to bottom, rgba(26,200,237,.04) 1px, transparent 1px);
+      background-size: 100% 55px;
+      mask-image:linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
+      -webkit-mask-image:linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%);
+    }
+    .stats-grid, .stats-section > div { position:relative; z-index:1; }
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:var(--gap);
+      padding:0 var(--mx); text-align:center;
+    }
+    @media(max-width:768px){ .stats-grid { grid-template-columns:repeat(2,1fr); gap:48px; } }
+    .stat-number { font-family:var(--font-anton); font-size:clamp(48px,7vw,120px); line-height:1; color:var(--blue); }
+    .stat-label { font-size:clamp(10px,.85vw,14px); text-transform:uppercase; letter-spacing:.08em; margin-top:8px; color:rgba(228,244,255,.5); }
+
+    /* ─── ACTION SECTION ────────────────────────── */
+    .code-section { position:relative; z-index:1; padding:clamp(60px,8vw,160px) 0; }
+    .code-wrap { max-width:720px; margin:0 auto; padding:0 var(--mx); }
+    .code-label { margin-bottom:clamp(24px,3vw,48px); }
+    .code-block {
+      background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06);
+      border-radius:12px; padding:clamp(20px,2.5vw,40px);
+      font-family:var(--font-body); font-size:clamp(13px,1.05vw,16px);
+      line-height:1.9; overflow-x:auto; position:relative;
+    }
+    .code-block::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:1px;
+      background:linear-gradient(90deg,transparent,var(--blue),transparent); opacity:.3;
+    }
+    .action-step {
+      display:flex; gap:16px; align-items:flex-start;
+      margin-bottom:clamp(16px,1.8vw,28px);
+      padding-bottom:clamp(16px,1.8vw,28px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .action-step:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+    .action-num {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.85vw,13px); color:var(--blue);
+      letter-spacing:.1em; min-width:28px; padding-top:2px;
+    }
+    .action-text strong {
+      font-weight:600; color:var(--white); display:block; margin-bottom:4px;
+      font-size:clamp(13px,1.1vw,17px); text-transform:uppercase; letter-spacing:.04em;
+      font-family: var(--font-pan);
+    }
+    .action-text span { color:rgba(228,244,255,.55); font-size:clamp(12px,.95vw,15px); }
+
+    .code-tabs { display:flex; gap:4px; margin-bottom:16px; }
+    .code-tab {
+      font-family:var(--font-pan); font-size:clamp(9px,.7vw,11px); font-weight:600;
+      text-transform:uppercase; letter-spacing:.1em;
+      padding:6px 14px; border:1px solid rgba(255,255,255,.08);
+      border-radius:6px; cursor:pointer; transition:all .3s;
+      background:transparent; color:rgba(228,244,255,.4);
+    }
+    .code-tab.active { background:var(--blue); color:var(--black); border-color:var(--blue); }
+    .code-panel { display:none; }
+    .code-panel.active { display:block; }
+
+    /* ─── FOOTER ────────────────────────────────── */
+    .footer {
+      position:relative; z-index:1;
+      padding:clamp(60px,8vw,120px) var(--mx) clamp(24px,3vw,48px);
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-top {
+      display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:var(--gap);
+      margin-bottom:clamp(60px,8vw,140px);
+    }
+    @media(max-width:768px){ .footer-top { grid-template-columns:1fr 1fr; gap:40px; } }
+    .footer-brand {
+      font-family:var(--font-anton); font-size:clamp(32px,4vw,72px);
+      text-transform:uppercase; line-height:.95;
+    }
+    .footer-brand span { color:var(--blue); }
+    .footer-col h4 {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.75vw,12px); text-transform:uppercase; letter-spacing:.1em;
+      margin-bottom:clamp(12px,1.5vw,24px); color:var(--blue);
+    }
+    .footer-col a {
+      display:block; font-size:clamp(12px,.9vw,14px);
+      color:rgba(228,244,255,.5); margin-bottom:8px; transition:color .3s;
+    }
+    .footer-col a:hover { color:var(--white); }
+    .footer-bottom {
+      display:flex; justify-content:space-between; align-items:center;
+      padding-top:clamp(16px,2vw,32px); border-top:1px solid rgba(255,255,255,.06);
+    }
+    .footer-bottom p { font-size:clamp(10px,.7vw,12px); color:rgba(228,244,255,.3); text-transform:uppercase; letter-spacing:.05em; }
+
+    /* ─── DIVIDER ────────────────────────────────── */
+    .divider {
+      height:1px; background:linear-gradient(to right, transparent, rgba(255,255,255,.08), transparent);
+      margin:0 var(--mx);
+    }
+
+    /* ─── VIEWPORT TAG ──────────────────────────── */
+    .viewport-tag {
+      position:fixed; bottom:clamp(16px,2vw,32px); left:var(--mx);
+      z-index:50; pointer-events:none;
+      font-family:var(--font-pan); font-size:clamp(8px,.65vw,10px);
+      font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+      color:rgba(26,200,237,.5); transition:opacity .6s;
+    }
+
+    /* ─── MARQUEE ───────────────────────────────── */
+    .marquee-strip {
+      position:relative; z-index:1; overflow:hidden;
+      border-top:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.06);
+      padding:16px 0;
+    }
+    .marquee-inner {
+      display:flex; gap:clamp(32px,4vw,64px); width:max-content;
+      animation:marquee 24s linear infinite;
+    }
+    .marquee-inner span {
+      font-family:var(--font-pan); font-weight:600;
+      font-size:clamp(10px,.9vw,14px); text-transform:uppercase; letter-spacing:.1em;
+      white-space:nowrap; color:rgba(228,244,255,.35);
+    }
+    .marquee-inner span.hi { color:var(--blue); }
+    @keyframes marquee {
+      from { transform:translateX(0); }
+      to   { transform:translateX(-50%); }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Background glow -->
+<div class="bg-glow"></div>
+<!-- Water grid + ripple overlays -->
+<div class="water-grid" aria-hidden="true"></div>
+<div class="water-ripple" aria-hidden="true"></div>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Custom scrollbar -->
+<div class="scrollbar" id="scrollbar">
+  <div class="scrollbar-thumb" id="scrollbarThumb"></div>
+</div>
+
+<!-- Viewport section tag -->
+<div class="viewport-tag" id="viewportTag">§ 01 — Every Drop</div>
+
+<!-- ──────────────────────────────────────────────────
+     NAV
+────────────────────────────────────────────────── -->
+<nav class="nav">
+  <a href="#" class="nav-logo">Aqua</a>
+  <div class="nav-links">
+    <a href="#why">Why Water</a>
+    <a href="#features">Pillars</a>
+    <a href="#usage">By the Numbers</a>
+    <a href="https://www.unwater.org" target="_blank">UN Water</a>
+    <a href="https://www.water.org" target="_blank">Water.org</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     § 01 — HERO
+══════════════════════════════════════════════ -->
+<section class="hero" id="hero" data-section="§ 01 — Every Drop">
+  <div class="hero-bg-img" aria-hidden="true"></div>
+  <div class="hero-bg-tint" aria-hidden="true"></div>
+
+  <div class="hero-title-wrap">
+    <div class="hero-wordmark">
+      <span>C</span><span>U</span><span>R</span><span>R</span><span>E</span><span>N</span><span>T</span>
+    </div>
+
+    <div class="hero-subtitle-wrap">
+      <div class="reveal" data-animate>
+        <p class="h3">Water Conservation</p>
+      </div>
+      <div class="reveal" data-animate style="--d:.15s">
+        <p class="p-xs" style="margin-top:8px;">Every drop matters. Every action counts. The time to act is now.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-bottom">
+    <div class="scroll-hint">
+      <div class="scroll-wheel"></div>
+      <div class="reveal" data-animate><p>scroll</p></div>
+      <div class="reveal" data-animate><p>to explore</p></div>
+    </div>
+
+    <div class="hero-description" style="text-align:center;">
+      <div class="reveal" data-animate>
+        <p class="p-s">From rivers to rooftops, aquifers to agriculture —</p>
+      </div>
+      <div class="reveal" data-animate>
+        <p class="p-s">water is the resource <a href="https://www.unwater.org" target="_blank" class="contrast semi-bold">we cannot lose</a></p>
+      </div>
+    </div>
+
+    <div class="hero-ctas">
+      <a href="https://www.worldwatercouncil.org" target="_blank" class="btn">
+        <span class="btn-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17l9.2-9.2M17 17V7H7"/>
+          </svg>
+        </span>
+        <span class="btn-label">World Water Report</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Marquee strip -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span class="hi">Aqua</span><span>Rainwater Harvesting</span><span>Drip Irrigation</span><span>Zero Water Waste</span>
+    <span class="hi">Every Drop Counts</span><span>Smart Water Systems</span><span>Watershed Protection</span><span>2.2 Billion Without Safe Water</span>
+    <span class="hi">Aqua</span><span>Rainwater Harvesting</span><span>Drip Irrigation</span><span>Zero Water Waste</span>
+    <span class="hi">Every Drop Counts</span><span>Smart Water Systems</span><span>Watershed Protection</span><span>2.2 Billion Without Safe Water</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     § 02 — WHY WATER NOW
+══════════════════════════════════════════════ -->
+<section class="why-section" id="why" data-section="§ 02 — Why Water Now">
+  <div class="why-grid">
+    <div class="why-title" data-animate>
+      <div class="section-tag">02 — Why Now</div>
+      <h2 class="h2">
+        <div class="reveal" data-animate><span>Why water</span></div>
+        <div class="reveal" data-animate><span>cannot wait?</span></div>
+      </h2>
+      <div class="why-img-reveal" role="img" aria-label="Water depth visualization"></div>
+    </div>
+    <div class="why-features">
+      <div class="why-feature fade-up" data-animate>
+        <p class="p">We've heard every deferral. The rains will come. Technology will fix it. Someone else will act. These assumptions have drained aquifers, dried rivers, and pushed two billion people to the edge of water insecurity. Delay is no longer an option — it has a body count.</p>
+      </div>
+      <div class="why-feature fade-up d1" data-animate>
+        <h3 class="h4">Secure the foundation of all life</h3>
+        <p class="p">Water is not a resource among many — it is the precondition for every other resource. Food, energy, health, biodiversity, and stable economies all run on water. When water fails, everything downstream fails with it. Conservation is not environmentalism. It is existential engineering.</p>
+      </div>
+      <div class="why-feature fade-up d2" data-animate>
+        <h3 class="h4">End the invisible losses</h3>
+        <p class="p">Up to 45% of municipal water never reaches a tap — lost to ageing pipes, undetected leaks, and inefficient systems. Agriculture loses more to surface evaporation than crops ever absorb. Modern technology can recover this water. The will to deploy it is the only missing ingredient.</p>
+      </div>
+      <div class="why-feature fade-up d3" data-animate>
+        <h3 class="h4">Build communities that can survive what's coming</h3>
+        <p class="p">Climate change is, at its core, a water crisis. Droughts deepen. Floods intensify. Snowpack — the slow-release reservoir of billions — is vanishing. Water-resilient infrastructure, practices, and communities are the difference between adaptation and catastrophe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════
+     § 03 — PHILOSOPHY
+══════════════════════════════════════════════ -->
+<section class="rethink-section" id="rethink" data-section="§ 03 — Philosophy">
+  <div class="rethink-highlight">
+    <div style="display:flex;justify-content:center;margin-bottom:clamp(24px,3vw,48px);">
+      <div class="section-tag">03 — Philosophy</div>
+    </div>
+    <h2 class="h2">
+      <div class="reveal" data-animate><span>Rethinking</span></div>
+      <div class="reveal" data-animate><span class="contrast">how we drink</span></div>
+    </h2>
+  </div>
+  <div class="rethink-body fade-up" data-animate>
+    <p class="p">We owe a debt to the pioneers — <a href="https://www.wateraid.org" target="_blank">WaterAid</a>, <a href="https://water.org" target="_blank">Water.org</a>, and the engineers who built the dams, canals, and treatment plants that brought clean water to billions. But the old water paradigm carries a fatal flaw: it treats water as infinite supply to be conquered and redirected rather than a finite cycle to be respected and maintained.</p>
+    <p class="p">The next era demands a different logic. Not extraction and distribution, but collection and regeneration. Not infrastructure that fights the water cycle, but systems that work with it — capturing rain where it falls, returning it where it's needed, and measuring every litre with honesty. That is the shift Aqua is built to accelerate.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 04 — HORIZONTAL SHOWCASE
+══════════════════════════════════════════════ -->
+<section id="horizontal-scroll" data-section="§ 04 — Water Frontiers">
+  <div class="moving-grid"></div>
+  <div class="horiz-header">
+    <div class="section-tag">04 — Water Frontiers</div>
+    <p class="p-xs grey">Scroll to explore</p>
+  </div>
+  <div class="horizontal-scroll-wrapper">
+    <div class="horizontal">
+      <div><div class="card"><div class="count">01</div><h2>Rainwater Harvest.</h2></div></div>
+      <div><div class="card"><div class="count">02</div><h2>Drip Irrigate.</h2></div></div>
+      <div><div class="card"><div class="count">03</div><h2>Detect Leaks.</h2></div></div>
+      <div><div class="card"><div class="count">04</div><h2>Recycle Water.</h2></div></div>
+      <div><div class="card"><div class="count">05</div><h2>Guard Watersheds.</h2></div></div>
+      <div><div class="card"><div class="count">06</div><h2>Monitor Smart.</h2></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 05 — SOLUTIONS IN ACTION
+══════════════════════════════════════════════ -->
+<section class="solution-section" id="solution" data-section="§ 05 — Solutions">
+  <div class="solution-inner">
+    <div class="solution-bg" id="solutionBg" aria-hidden="true"></div>
+    <div class="solution-dots" aria-hidden="true"></div>
+    <div class="solution-overlay" aria-hidden="true"></div>
+    <div class="solution-text" id="solutionText">
+      <div style="display:flex;justify-content:center;margin-bottom:clamp(16px,2vw,32px);">
+        <div class="section-tag" style="opacity:.6;">05 — Solutions</div>
+      </div>
+      <span class="h1 solution-line">so we built</span>
+      <span class="h1 solution-line contrast">a water future</span>
+      <span class="h2 solution-line" style="margin-top:.2em;opacity:.5;">worth saving</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 06 — PILLARS (Light theme)
+══════════════════════════════════════════════ -->
+<section class="features-section" id="features" data-section="§ 06 — Pillars">
+  <div class="features-intro">
+    <div class="section-tag dark">06 — Pillars</div>
+    <p class="p-l fade-up" data-animate>Aqua is structured around <a href="https://www.unwater.org/water-facts" target="_blank">nine core pillars</a> of water conservation — from rooftop harvesting to groundwater monitoring — forming a complete framework for communities, cities, and farms to reach genuine water security.</p>
+  </div>
+  <div class="features-grid-wrap">
+    <aside class="features-label">
+      <p class="h3">
+        <span class="reveal" data-animate><span>Aqua brings</span></span><br/>
+        <span class="reveal grey" data-animate><span>the flow</span></span>
+      </p>
+    </aside>
+    <div class="features-cards" id="featuresGrid">
+      <div class="features-scanline" id="featuresScanline"></div>
+
+      <div class="feature-card" data-fc-num="01"><p class="feature-card-number">01</p><p class="feature-card-text">Rainwater Harvesting Systems</p></div>
+      <div class="feature-card" data-fc-num="02"><p class="feature-card-number">02</p><p class="feature-card-text">Precision Drip Irrigation</p></div>
+      <div class="feature-card" data-fc-num="03"><p class="feature-card-number">03</p><p class="feature-card-text">Smart Leak Detection Networks</p></div>
+      <div class="feature-card" data-fc-num="04"><p class="feature-card-number">04</p><p class="feature-card-text">Greywater Recycling &amp; Reuse</p></div>
+      <div class="feature-card" data-fc-num="05"><p class="feature-card-number">05</p><p class="feature-card-text">Watershed Restoration</p></div>
+      <div class="feature-card" data-fc-num="06"><p class="feature-card-number">06</p><p class="feature-card-text">Groundwater Recharge Zones</p></div>
+      <div class="feature-card" data-fc-num="07"><p class="feature-card-number">07</p><p class="feature-card-text">Water-Efficient Architecture</p></div>
+      <div class="feature-card" data-fc-num="08"><p class="feature-card-number">08</p><p class="feature-card-text">Agricultural Water Management</p></div>
+      <div class="feature-card" data-fc-num="09"><p class="feature-card-number">09</p><p class="feature-card-text">Community Water Governance</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 07 — AQUA IN ACTION
+══════════════════════════════════════════════ -->
+<section id="inuse-outer" data-section="§ 07 — Aqua in Action">
+
+  <div class="iu-logo">Aqua<br/><span style="color:var(--blue)">In Action</span></div>
+
+  <div class="iu-wrapper">
+
+    <!-- ── INTRO PANEL ── -->
+    <div class="iu-panel iu-intro">
+      <div class="iu-intro-center">
+        <div class="section-tag">07 — In Action</div>
+        <p class="iu-intro-title">Water<br/><span class="c">In Action</span></p>
+        <div class="iu-line"></div>
+        <p class="iu-intro-hint">scroll right</p>
+      </div>
+    </div>
+
+    <!-- ── 01: Rainwater Harvesting ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#1ac8ed;"
+         data-url="https://www.rainwaterharvesting.org">
+      <div class="iu-block" style="background:#1ac8ed;"></div>
+      <div class="iu-huge"  style="color:#1ac8ed;">RAIN</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#1ac8ed,#005f8a);">
+          ⌁
+        </div>
+      </div>
+      <div class="iu-index">07.01 — Rainwater Harvesting</div>
+      <div class="iu-source">
+        <span>Rooftop &amp; Surface Systems</span>Harvest Rain
+      </div>
+      <div class="iu-caption">A 100m² rooftop can capture 60,000 litres per year in moderate rainfall regions. Stored correctly, that covers a household's non-drinking needs entirely — completely free.</div>
+      <div class="iu-quote">Catch<br/>Every Drop</div>
+    </div>
+
+    <!-- ── 02: Drip Irrigation ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#00bf5f;"
+         data-url="https://www.netafim.com">
+      <div class="iu-block" style="background:#00bf5f;"></div>
+      <div class="iu-huge"  style="color:#00bf5f;">DRIP</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#00bf5f,#005c28);">
+          ∴
+        </div>
+      </div>
+      <div class="iu-index">07.02 — Precision Drip Irrigation</div>
+      <div class="iu-source">
+        <span>Netafim · Jain Irrigation</span>Drip Systems
+      </div>
+      <div class="iu-caption">Drip irrigation delivers water directly to plant roots, cutting agricultural water use by up to 60% compared to flood irrigation — while increasing yields by 20 to 50 percent.</div>
+      <div class="iu-quote">Root<br/>Level</div>
+    </div>
+
+    <!-- ── 03: Smart Leak Detection ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#ff6b35;"
+         data-url="https://www.xylem.com/en-us/products--services/water-management-solutions/">
+      <div class="iu-block" style="background:#ff6b35;"></div>
+      <div class="iu-huge"  style="color:#ff6b35;">SEAL</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#ff6b35,#8c2a00);">
+          ◈
+        </div>
+      </div>
+      <div class="iu-index">07.03 — Leak Detection</div>
+      <div class="iu-source">
+        <span>Xylem · Itron</span>Smart Networks
+      </div>
+      <div class="iu-caption">IoT acoustic sensors and AI pressure mapping can locate hidden pipe leaks within metres — reducing non-revenue water loss by up to 40% in urban networks within a single year.</div>
+      <div class="iu-quote">Stop<br/>The Bleed</div>
+    </div>
+
+    <!-- ── 04: Greywater Recycling ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#9b5de5;"
+         data-url="https://www.aquacycle.com.au">
+      <div class="iu-block" style="background:#9b5de5;"></div>
+      <div class="iu-huge"  style="color:#9b5de5;">LOOP</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#9b5de5,#43007a);">
+          ∞
+        </div>
+      </div>
+      <div class="iu-index">07.04 — Greywater Recycling</div>
+      <div class="iu-source">
+        <span>Aquacycle · Pontos</span>Water Loops
+      </div>
+      <div class="iu-caption">Household shower and sink water — cleaned and redirected for toilet flushing and garden irrigation — can reduce a home's fresh water demand by 35 percent without any lifestyle change.</div>
+      <div class="iu-quote">Close<br/>The Loop</div>
+    </div>
+
+    <!-- ── 05: Watershed Restoration ── -->
+    <div class="iu-panel iu-site"
+         style="--iu-accent:#3a9bd5;"
+         data-url="https://www.iucn.org/theme/water/our-work">
+      <div class="iu-block" style="background:#3a9bd5;"></div>
+      <div class="iu-huge"  style="color:#3a9bd5;">RIVER</div>
+      <div class="iu-shape">
+        <div class="iu-shape-inner"
+             style="background:linear-gradient(135deg,#3a9bd5,#0c3d66);">
+          ∿
+        </div>
+      </div>
+      <div class="iu-index">07.05 — Watershed Restoration</div>
+      <div class="iu-source">
+        <span>IUCN · WWF Water</span>Living Rivers
+      </div>
+      <div class="iu-caption">Restored riparian forest buffers filter runoff, stabilize banks, recharge aquifers, and cool waterways — functioning as natural infrastructure that outperforms engineered systems at a fraction of the cost.</div>
+      <div class="iu-quote">Rivers<br/>Reborn</div>
+    </div>
+
+  </div><!-- /.iu-wrapper -->
+
+  <div id="iu-exit-overlay"></div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 08 — BY THE NUMBERS
+══════════════════════════════════════════════ -->
+<section class="stats-section" id="usage" data-section="§ 08 — By the Numbers">
+  <div style="padding:0 var(--mx); margin-bottom:clamp(40px,5vw,80px);">
+    <div class="section-tag">08 — By the numbers</div>
+  </div>
+  <div class="stats-grid">
+    <div class="fade-up d1" id="stat-0">
+      <p class="stat-number" data-count="2200">0</p>
+      <p class="stat-label">Million Without Safe Water</p>
+    </div>
+    <div class="fade-up d2" id="stat-1">
+      <p class="stat-number" data-count="70">0</p>
+      <p class="stat-label">% of Freshwater Used in Agriculture</p>
+    </div>
+    <div class="fade-up d3" id="stat-2">
+      <p class="stat-number">50%</p>
+      <p class="stat-label">Of World Aquifers Depleting</p>
+    </div>
+    <div class="fade-up d4" id="stat-3">
+      <p class="stat-number">2050</p>
+      <p class="stat-label">Year of Peak Global Water Stress</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════════════════
+     § 09 — YOUR WATER ACTION PLAN
+══════════════════════════════════════════════ -->
+<section class="code-section" id="quickstart" data-section="§ 09 — Water Action Plan">
+  <div class="code-wrap">
+    <div class="section-tag">09 — Water Action Plan</div>
+    <h3 class="h3 code-label">
+      <span class="reveal" data-animate><span>Start saving water today</span></span>
+    </h3>
+
+    <div class="code-tabs">
+      <button class="code-tab active" data-tab="home">Home</button>
+      <button class="code-tab" data-tab="farm">Farm</button>
+      <button class="code-tab" data-tab="community">Community</button>
+    </div>
+
+    <!-- Home Actions -->
+    <div class="code-panel active fade-up" data-tab-panel="home" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Fix Leaks Immediately</strong><span>A dripping tap wastes 15 litres a day. A leaking toilet can waste 400 litres. Audit every fitting once a year using a dye tablet in the cistern — if the water turns coloured, you're losing water silently.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>Install Low-Flow Fixtures</strong><span>Switching to WaterSense-certified showerheads and aerators reduces bathroom water use by 30% with no perceivable difference in pressure. Payback period: under six months in most regions.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Collect Rainwater</strong><span>Connect a 200-litre barrel to your downpipe and use it for garden watering. For larger systems, underground tanks fed from the entire roof area can supply all outdoor and toilet-flush demand year-round.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Time Outdoor Watering</strong><span>Water before 8am or after 6pm to eliminate evaporation losses. Use a timer and drip lines directly at root level. Established native plants may need zero supplemental irrigation once roots are set.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Farm Actions -->
+    <div class="code-panel fade-up" data-tab-panel="farm" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Switch to Drip Irrigation</strong><span>Converting from flood or sprinkler irrigation to subsurface drip cuts water use by 30–60% while improving yields. Many governments offer grants covering 40–80% of installation costs for qualifying farms.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>Build Soil Organic Matter</strong><span>Every 1% increase in soil organic matter adds 170,000 litres of water-holding capacity per hectare. Cover crops, compost, and no-till practices transform soil into a living sponge — reducing irrigation frequency dramatically.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Deploy Soil Moisture Sensors</strong><span>Smart tensiometers and capacitance sensors feed real-time moisture data to irrigation controllers, ensuring water is applied only when and where crops actually need it — eliminating guesswork and over-watering.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Capture Farm Runoff</strong><span>Retention ponds, swales, and constructed wetlands capture field runoff that would otherwise leave the farm. Stored on-site, this water can be pumped back for irrigation — creating a closed agricultural water loop.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Community Actions -->
+    <div class="code-panel fade-up" data-tab-panel="community" data-animate>
+      <div class="code-block">
+        <div class="action-step">
+          <div class="action-num">01 →</div>
+          <div class="action-text"><strong>Audit Municipal Water Loss</strong><span>Commission a water balance audit for your district's distribution network. Most utilities lose 20–40% of treated water before it reaches customers. Identifying hotspots enables targeted pipe rehabilitation at minimum cost.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">02 →</div>
+          <div class="action-text"><strong>Create Sponge City Zones</strong><span>Permeable paving, green roofs, and bioswales in urban planning allow rain to infiltrate locally rather than overwhelm drainage infrastructure. Cities like Copenhagen and Singapore have proven this model reduces flood damage by over 60%.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">03 →</div>
+          <div class="action-text"><strong>Water Price Reform</strong><span>Tiered pricing structures that charge progressively more for higher consumption have demonstrably cut residential water use by 15–25% in municipalities worldwide — while keeping basic needs affordable for low-income households.</span></div>
+        </div>
+        <div class="action-step">
+          <div class="action-num">04 →</div>
+          <div class="action-text"><strong>Protect Recharge Zones</strong><span>Map and legally designate your local groundwater recharge areas. Rezoning these zones away from paving and high-intensity agriculture allows aquifers to refill naturally — reducing dependence on engineered water supply.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     § 10 — FOOTER
+══════════════════════════════════════════════ -->
+<footer class="footer" id="footer" data-section="§ 10 — Footer">
+  <div class="footer-top">
+    <div>
+      <p class="footer-brand">Aq<span>ua</span></p>
+      <p class="p-s" style="color:rgba(228,244,255,.4);margin-top:16px;max-width:260px;">Water conservation as it should be. Evidence-based, community-driven, and designed for every generation that follows.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Research</h4>
+      <a href="https://www.unwater.org" target="_blank">UN Water</a>
+      <a href="https://www.worldwatercouncil.org" target="_blank">World Water Council</a>
+      <a href="https://www.iwmi.cgiar.org" target="_blank">IWMI Research</a>
+    </div>
+    <div class="footer-col">
+      <h4>Frontiers</h4>
+      <a href="#">Rainwater Systems</a>
+      <a href="#">Smart Irrigation</a>
+      <a href="#">Watershed Health</a>
+      <a href="#">Greywater Reuse</a>
+    </div>
+    <div class="footer-col">
+      <h4>Action</h4>
+      <a href="https://www.water.org" target="_blank">Water.org</a>
+      <a href="https://www.wateraid.org" target="_blank">WaterAid</a>
+      <a href="#">Newsletter</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 aqua.earth. All rights reserved.</p>
+    <p>Every drop. Every action. Every generation.</p>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════ -->
+<script>
+  // ─── LENIS + GSAP ────────────────────────────────────────────
+  gsap.registerPlugin(ScrollTrigger);
+
+  const lenis = new Lenis({
+    lerp: 0.08,
+    smoothWheel: true,
+    wheelMultiplier: 1,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // ─── PROGRESS BAR + SCROLLBAR ───────────────────────────────
+  const progressBar = document.getElementById('progressBar');
+  const scrollbar   = document.getElementById('scrollbar');
+  const scrollThumb = document.getElementById('scrollbarThumb');
+  let sbTimeout;
+
+  lenis.on('scroll', (e) => {
+    progressBar.style.transform = `scaleX(${e.progress})`;
+    scrollbar.classList.add('visible');
+    clearTimeout(sbTimeout);
+    sbTimeout = setTimeout(() => scrollbar.classList.remove('visible'), 1200);
+    const vh = window.innerHeight;
+    const docH = document.documentElement.scrollHeight;
+    const thumbH = Math.max(vh * (vh / docH), 32);
+    const thumbTop = e.progress * (vh - thumbH);
+    scrollThumb.style.height = thumbH + 'px';
+    scrollThumb.style.transform = `translateY(${thumbTop}px)`;
+  });
+
+  // ─── VIEWPORT TAG ────────────────────────────────────────────
+  const viewportTag = document.getElementById('viewportTag');
+  const sections    = [...document.querySelectorAll('[data-section]')];
+
+  lenis.on('scroll', () => {
+    const mid = window.innerHeight / 2;
+    let current = sections[0];
+    sections.forEach(s => {
+      const rect = s.getBoundingClientRect();
+      if (rect.top <= mid) current = s;
+    });
+    viewportTag.textContent = current.dataset.section;
+  });
+
+  // ─── INTERSECTION OBSERVER ──────────────────────────────────
+  const animEls = document.querySelectorAll('[data-animate]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  animEls.forEach(el => io.observe(el));
+
+  // Why-title water depth reveal
+  const whyTitle = document.querySelector('.why-title');
+  if (whyTitle) {
+    const whyIo = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { whyTitle.classList.add('in'); whyIo.disconnect(); }
+    }, { threshold: 0.2 });
+    whyIo.observe(whyTitle);
+  }
+
+  // ─── HERO INITIAL REVEAL ────────────────────────────────────
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.hero [data-animate]').forEach((el, i) => {
+        setTimeout(() => el.classList.add('in'), i * 120);
+      });
+    }, 800);
+  });
+
+  // ─── SOLUTION PARALLAX ZOOM ─────────────────────────────────
+  const solutionSection = document.getElementById('solution');
+  const solutionText    = document.getElementById('solutionText');
+  const solutionBg      = document.getElementById('solutionBg');
+
+  lenis.on('scroll', () => {
+    if (!solutionSection || !solutionText) return;
+    const rect = solutionSection.getBoundingClientRect();
+    const h  = solutionSection.offsetHeight;
+    const vh = window.innerHeight;
+    const raw = (vh - rect.top) / (h + vh);
+    const p = Math.max(0, Math.min(1, raw));
+    const scale   = 0.7 + p * 0.45;
+    const opacity = p < 0.1 ? p * 10 : p > 0.85 ? (1 - p) * 6.67 : 1;
+    solutionText.style.transform = `scale(${scale})`;
+    solutionText.style.opacity   = Math.max(0, Math.min(1, opacity));
+    if (solutionBg) {
+      solutionBg.style.transform = `translateY(${(p - 0.5) * -60}px) scale(1.08)`;
+    }
+  });
+
+  // ─── ANCHOR LINKS ────────────────────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); lenis.scrollTo(target, { offset: -80 }); }
+    });
+  });
+
+  // ─── COUNTER ANIMATION ───────────────────────────────────────
+  const counters = [...document.querySelectorAll('[data-count]')]
+    .filter(el => !el.closest('.stats-section'));
+  const cio = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el  = entry.target;
+      const end = parseInt(el.getAttribute('data-count'));
+      let cur = 0;
+      const inc = end / 60;
+      const t = setInterval(() => {
+        cur += inc;
+        if (cur >= end) { cur = end; clearInterval(t); }
+        el.textContent = end >= 1000
+          ? Math.floor(cur).toLocaleString() + '+'
+          : Math.floor(cur);
+      }, 16);
+      cio.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cio.observe(c));
+
+  // ─── CODE TABS ───────────────────────────────────────────────
+  document.querySelectorAll('.code-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-tab-panel="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  // ─── §04 HORIZONTAL SCROLL ──────────────────────────────────
+  (function initHorizontalScroll() {
+    const hSection = document.querySelector('.horizontal');
+    if (!hSection) return;
+
+    gsap.to('.horizontal', {
+      x: () => -(hSection.scrollWidth - window.innerWidth),
+      scrollTrigger: {
+        trigger: '.horizontal',
+        start: 'center center',
+        end: () => '+=' + hSection.scrollWidth,
+        pin: '#horizontal-scroll',
+        scrub: true,
+        invalidateOnRefresh: true,
+      }
+    });
+
+    document.querySelectorAll('.card').forEach((card) => {
+      gsap.from(card, {
+        x: 200, opacity: 0, duration: 0.8,
+        scrollTrigger: {
+          trigger: card,
+          start: 'top bottom',
+          toggleActions: 'play none none reverse',
+        }
+      });
+    });
+  })();
+
+  // ─── §07 → §08 TRANSITION ───────────────────────────────────
+  (function initInuseHorizontal() {
+    const outer        = document.getElementById('inuse-outer');
+    const panels       = gsap.utils.toArray('.iu-panel');
+    const sites        = gsap.utils.toArray('.iu-site');
+    const exitOverlay  = document.getElementById('iu-exit-overlay');
+    const statsSection = document.querySelector('.stats-section');
+
+    if (!outer || !panels.length) return;
+
+    gsap.set(statsSection, { clipPath: 'inset(100% 0 0 0)', y: 60, opacity: 0 });
+
+    function revealStatsContent() {
+      const statItems = statsSection.querySelectorAll('.fade-up');
+      statItems.forEach((el, i) => {
+        gsap.fromTo(el,
+          { opacity: 0, y: 40 },
+          { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: i * 0.1, clearProps: 'all' }
+        );
+      });
+      statsSection.querySelectorAll('[data-count]').forEach((el) => {
+        const end = parseInt(el.getAttribute('data-count'));
+        let cur = 0;
+        const inc = end / 60;
+        const t = setInterval(() => {
+          cur += inc;
+          if (cur >= end) { cur = end; clearInterval(t); }
+          el.textContent = end >= 1000
+            ? Math.floor(cur).toLocaleString() + '+'
+            : Math.floor(cur);
+        }, 16);
+      });
+    }
+
+    function resetStatsContent() {
+      statsSection.querySelectorAll('.fade-up').forEach(el => gsap.set(el, { opacity: 0, y: 40 }));
+      statsSection.querySelectorAll('[data-count]').forEach(el => { el.textContent = '0'; });
+    }
+
+    const totalPanels = panels.length;
+    const scrollDist  = () => window.innerWidth * (totalPanels - 1);
+
+    const iuTween = gsap.to(panels, {
+      xPercent: -100 * (totalPanels - 1),
+      ease: 'none',
+      scrollTrigger: {
+        trigger: outer, pin: true, anticipatePin: 1, scrub: 0.8,
+        snap: {
+          snapTo: 1 / (totalPanels - 1),
+          duration: { min: 0.25, max: 0.55 },
+          delay: 0.08, ease: 'power2.inOut',
+        },
+        start: 'top top',
+        end: () => '+=' + scrollDist(),
+        invalidateOnRefresh: true,
+        onLeave: () => {
+          gsap.fromTo(statsSection,
+            { clipPath: 'inset(100% 0 0 0)', y: 60, opacity: 0 },
+            { clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1,
+              duration: 1.1, ease: 'power3.out',
+              clearProps: 'clipPath,y,opacity',
+              onComplete: revealStatsContent,
+            }
+          );
+        },
+        onEnterBack: () => {
+          resetStatsContent();
+          gsap.to(statsSection, { clipPath: 'inset(100% 0 0 0)', y: 60, opacity: 0, duration: 0.5, ease: 'power2.in' });
+        },
+      }
+    });
+
+    gsap.to('.iu-logo', {
+      fontSize: '1.4rem', top: '1.2rem',
+      scrollTrigger: { trigger: outer, start: 'top top', end: () => '+=' + window.innerWidth, scrub: 0.5 }
+    });
+
+    gsap.to('.iu-line', {
+      height: '12rem',
+      scrollTrigger: { trigger: '.iu-line', scrub: 0.5, start: 'center center', end: () => '+=' + window.innerWidth * 1.5 }
+    });
+
+    const lastPanelStart = window.innerWidth * (totalPanels - 2);
+    const lastPanelEnd   = window.innerWidth * (totalPanels - 1);
+
+    gsap.fromTo(exitOverlay, { opacity: 0 }, {
+      opacity: 1, ease: 'none',
+      scrollTrigger: {
+        trigger: outer,
+        start: () => `top+=${lastPanelStart} top`,
+        end:   () => `top+=${lastPanelEnd} top`,
+        scrub: 0.6, invalidateOnRefresh: true,
+      }
+    });
+
+    sites.forEach(el => {
+      gsap.to(el.querySelector('.iu-block'), { x: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-block'), start: 'top bottom', end: '+=' + window.innerWidth, scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-shape'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-shape'), start: 'top bottom', end: '+=50%', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-huge'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-huge'), start: 'top bottom', end: '+=100%', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-caption'), { x: 0, y: 0,
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-caption'), start: 'top bottom', end: '+=1000', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-source'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-source'), start: 'top bottom', end: '+=10%', scrub: 0.5 }
+      });
+      gsap.to(el.querySelector('.iu-quote'), { y: 0, ease: 'none',
+        scrollTrigger: { containerAnimation: iuTween, trigger: el.querySelector('.iu-quote'), start: 'top bottom', end: '+=20%', scrub: 0.5 }
+      });
+    });
+
+    sites.forEach(el => {
+      el.addEventListener('click', () => {
+        const url = el.getAttribute('data-url');
+        if (url) window.open(url, '_blank');
+      });
+    });
+
+  })();
+
+  // ─── VELOCITY SKEW ──────────────────────────────────────────
+  let currentSkew = 0;
+  lenis.on('scroll', ({ velocity }) => {
+    const target = velocity * 0.4;
+    currentSkew += (target - currentSkew) * 0.1;
+    document.querySelectorAll('.card').forEach(c => {
+      gsap.set(c, { skewY: currentSkew });
+    });
+  });
+
+  // ─── §06 FEATURES GRID ANIMATION ────────────────────────────
+  (function initFeaturesGridAnim() {
+    const grid     = document.getElementById('featuresGrid');
+    const cards    = gsap.utils.toArray('.feature-card');
+    const scanline = document.getElementById('featuresScanline');
+
+    if (!grid || !cards.length) return;
+
+    gsap.set(cards, { opacity: 0, y: 48, scale: 0.94, clipPath: 'inset(0 0 100% 0)' });
+    const nums  = cards.map(c => c.querySelector('.feature-card-number'));
+    const texts = cards.map(c => c.querySelector('.feature-card-text'));
+    gsap.set(nums,  { opacity: 0, y: 20, scale: 0.85 });
+    gsap.set(texts, { opacity: 0, y: 10 });
+
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: grid, start: 'top 78%', end: 'bottom 25%', toggleActions: 'play none none none' }
+    });
+
+    tl.fromTo(scanline,
+      { top: '0%', opacity: 0.7 },
+      { top: '100%', opacity: 0, duration: 0.7, ease: 'none' }, 0
+    );
+
+    tl.to(cards, {
+      opacity: 1, y: 0, scale: 1, clipPath: 'inset(0 0 0% 0)',
+      duration: 0.72, ease: 'power3.out',
+      stagger: { amount: 0.65, grid: [3, 3], from: 'start', ease: 'power1.inOut' },
+    }, 0.05);
+
+    tl.to(nums, {
+      opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(2)',
+      stagger: { amount: 0.55, grid: [3, 3], from: 'start' },
+      onStart() {
+        nums.forEach((num, i) => {
+          const finalVal = (i + 1).toString().padStart(2, '0');
+          let frame = 0;
+          const totalFrames = 16 + i * 2;
+          const chars = '0123456789';
+          const interval = setInterval(() => {
+            if (frame >= totalFrames) { num.textContent = finalVal; clearInterval(interval); return; }
+            num.textContent = chars[Math.floor(Math.random()*10)] + chars[Math.floor(Math.random()*10)];
+            frame++;
+          }, 32);
+        });
+      }
+    }, 0.18);
+
+    tl.to(texts, {
+      opacity: 1, y: 0, duration: 0.45, ease: 'power2.out',
+      stagger: { amount: 0.55, grid: [3, 3], from: 'start' },
+    }, 0.32);
+
+    tl.call(() => {
+      cards.forEach((card, i) => {
+        const delay = i * 0.072;
+        setTimeout(() => {
+          card.classList.add('fc-shimmer');
+          setTimeout(() => card.classList.add('fc-line'), 80);
+          setTimeout(() => card.classList.remove('fc-shimmer'), 1100);
+        }, delay * 1000);
+      });
+    }, null, '>');
+
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => gsap.to(card, { y: -5, duration: 0.4, ease: 'power2.out', overwrite: 'auto' }));
+      card.addEventListener('mouseleave', () => gsap.to(card, { y:  0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' }));
+    });
+
+  })();
+
+  // ─── FINAL REFRESH ───────────────────────────────────────────
+  ScrollTrigger.refresh();
+
+</script>
+</body>
+</html>
